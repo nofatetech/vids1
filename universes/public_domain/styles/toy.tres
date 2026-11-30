@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Style" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://domains/style/style.gd" id="1_style"]
+
+[resource]
+script = ExtResource("1_style")
+id = "toy"
+shader = "toy"
+below_captions = true
