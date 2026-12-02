@@ -134,12 +134,16 @@ func _clip_for(c: Node, beat: Dictionary) -> Dictionary:
 	if model == "":
 		model = c.data.voice_for(lang)
 	if model != "":
-		var wav := Tts.synth(beat.text, model, _voice_length, _voice_noise)
+		var wav := Tts.synth(beat.text, model, _voice_length / _speed(), _voice_noise)
 		if wav != null:
 			return {"wav": wav, "dur": _wav_seconds(wav)}
 		Log.warning("TTS failed for voice '%s', using tone" % model, "Director")
-	var dur := maxf(MIN_BEAT, SECS_PER_CHAR * beat.text.length()) * _voice_length
+	var dur := maxf(MIN_BEAT, SECS_PER_CHAR * beat.text.length()) * _voice_length / _speed()
 	return {"wav": Tone.speech_like(dur, 140.0 * c.data.voice_pitch), "dur": dur}
+
+## The episode's `voice_speed:` (1 = Piper's pace; moods still slow or speed it on top).
+func _speed() -> float:
+	return _script.voice_speed if _script != null and _script.voice_speed > 0.0 else 1.0
 
 ## The episode's `voices:` choice for this line's role (alias first, then cast id), or "".
 func _voice_override(beat: Dictionary) -> String:

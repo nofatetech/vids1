@@ -379,6 +379,7 @@ static func _parse_front_line(raw: String, ep: EpisodeScript) -> void:
 		"set": ep.set_id = _unquote(val)
 		"cast": ep.cast = _parse_inline_map(val)
 		"captions": ep.captions = _unquote(val).to_lower()
+		"voice_speed": ep.voice_speed = clampf(float(_unquote(val)), 0.5, 2.0)   # voice_speed: 1.15
 		"voices":   # voices: { narrator: en_US-lessac-high }
 			for k in _parse_inline_map(val):
 				ep.voices[k] = _unquote(str(_parse_inline_map(val)[k]))

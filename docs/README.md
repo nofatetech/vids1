@@ -240,6 +240,9 @@ Crew roles as layers (writer, casting, sets, blocking, coverage, editing, prep c
 - [x] **Set cues**: `[cue: <verb> <args>]` / `[viz: <args>]` reach the set's own
       `cue(verb, args)` (raw args), so a set (e.g. a data map) owns its directives. No cue()
       → warning + skip; 2D ignores. Verified on a test set, a plain set and 2D.
+- [x] **Voice pace** (both stages): frontmatter `voice_speed: 1.15` speeds every line (0.5–2, on top
+      of moods); Piper pauses 0.05 s between sentences (was 0.2) and each clip's trailing silence is
+      trimmed to 60 ms, so exchanges are tighter everywhere (taco_debate 20.7 → 18.4 s).
 - [x] **Caption names** (both stages): frontmatter `captions: names | roles | off`. `roles` uses the
       script alias (`store_owner` → "Store owner:") so one character can play named roles;
       `off` drops the prefix. `render.sh` now imports the project on a fresh clone/worktree

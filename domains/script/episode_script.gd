@@ -18,6 +18,7 @@ extends Resource
 @export var voices: Dictionary = {}   # role alias or cast id -> Piper voice, overriding the character's
 @export var voiceover: Array = []     # aliases heard but not seen (a narrator)
 @export var captions: String = "names"  # caption prefix: names (character) | roles (script alias) | off
+@export var voice_speed: float = 1.0  # speech speed for every line (1.2 = 20% faster), on top of moods
 @export var beats: Array = []
 var problems: Array = []              # parser warnings (skipped directives), for the prep check
 var data_errors: Array = []           # data-driven episodes: missing files / unknown {{names}}
