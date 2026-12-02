@@ -156,7 +156,7 @@ func _on_render_all() -> void:
 func _on_open_output() -> void:
 	var ep := _selected_episode()
 	if ep and ep.last_output != "" and FileAccess.file_exists(ep.last_output):
-		OS.shell_open(ep.last_output.get_base_dir())
+		OS.shell_open(ProjectSettings.globalize_path(ep.last_output).get_base_dir())
 	elif _show:
 		var dir := ProjectSettings.globalize_path(_show.output_dir)
 		DirAccess.make_dir_recursive_absolute(dir)
@@ -331,7 +331,7 @@ func _check_render() -> void:
 	var done_msg := ""
 	if _render_target:
 		if m:
-			_render_target.last_output = ProjectSettings.globalize_path("res://" + m.get_string(1))
+			_render_target.last_output = "res://" + m.get_string(1)   # project-relative: show.tres is committed
 			if _render_label == "Render":
 				_render_target.status = "rendered"
 				_save_show()

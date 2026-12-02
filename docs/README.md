@@ -41,7 +41,7 @@ Same model covers sound, animation, and camera. Full detail in the timeline spec
 ## Layout (target)
 
 ```
-vids-1/
+vids1/
   docs/                  ← you are here (README + plan-* + spec)
   addons/vids_studio/    editor dock (browse, check, preview, draft, render via render.sh)
   domains/

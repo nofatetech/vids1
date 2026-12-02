@@ -9,7 +9,7 @@ script = ExtResource("3_ep")
 title = "The Last Cookie"
 md_path = "res://episodes/cookie.md"
 status = "rendered"
-last_output = "/home/user1/dev/LeoLucasGame1/gitrepo_LeoLucasGame1/Vids1/vids-1/output/cookie.avi"
+last_output = "res://output/cookie.avi"
 
 [sub_resource type="Resource" id="ep_cow"]
 script = ExtResource("3_ep")
@@ -18,7 +18,7 @@ number = 2
 md_path = "res://episodes/cow.md"
 language = "es"
 status = "rendered"
-last_output = "/home/user1/dev/Leo/gitrepos/LeoLucasGame1/Vids1/vids-1/output/cow.avi"
+last_output = "res://output/cow.avi"
 
 [sub_resource type="Resource" id="ep_promo"]
 script = ExtResource("3_ep")
@@ -35,7 +35,7 @@ number = 4
 md_path = "res://episodes/slides_demo.md"
 language = "en"
 status = "rendered"
-last_output = "/home/user1/dev/Leo/gitrepos/LeoLucasGame1/Vids1/vids-1/output/slides_demo.avi"
+last_output = "res://output/slides_demo.avi"
 
 [sub_resource type="Resource" id="ep_pd"]
 script = ExtResource("3_ep")
