@@ -41,7 +41,7 @@ Same model covers sound, animation, and camera. Full detail in the timeline spec
 ## Layout (target)
 
 ```
-vids-1/
+vids1/
   docs/                  ← you are here (README + plan-* + spec)
   addons/vids_studio/    editor dock (browse, check, preview, draft, render via render.sh)
   domains/
@@ -314,6 +314,14 @@ Crew roles as layers (writer, casting, sets, blocking, coverage, editing, prep c
       zips, checksummed), not committed. Warehouse and forklift stay primitive (no forklift in
       the kits). The van's `wheel-*` nodes spin with the Mover as-is.
 - Realistic faces + lip sync: separate plan, later.
+
+### M13 — Audio sources: recorded takes, own sounds, generated voices  ⬜  (plan: [`plan-audio.md`](plan-audio.md))
+Each line takes the most specific audio it has: recorded take → generated voice (cached, no
+network at render) → Piper → tone. Personal/client audio lives in a private media folder.
+- [ ] **Sources + takes + own sounds**: line ids, take import/stale check, sfx/music/ambience files
+- [ ] **ElevenLabs TTS**: `eleven:<voice_id>`, fetch-to-cache, cost estimate, `(emote)` delivery
+- [ ] **Recording workflow**: voice-actor sheet, mic recording tool, Studio Record button
+- [ ] **Speech-to-speech + designed voices**; consent required for cloned voices
 
 ### M8 — Story graph (multi-path stories)  ⬜  (research done; see progress log)
 Prior art: Ink/Twine/Yarn for authoring; formal models (choices-as-edges/nodes, hypertext,
