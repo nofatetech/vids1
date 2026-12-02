@@ -14,6 +14,7 @@ style: toy
 captions: roles
 cast: { pahom: farmer, anna: anna, stranger: stranger }
 voices: { pahom: en_US-joe-medium, anna: en_US-ljspeech-high, stranger: en_US-norman-medium }
+voice_speed: 1.15
 ---
 
 ## Scene: cold open {mood: calm, grade: noir}
