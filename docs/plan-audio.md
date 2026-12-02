@@ -1,4 +1,4 @@
-# Plan — Audio sources: recorded takes, your own sounds, generated voices  [M12]
+# Plan — Audio sources: recorded takes, your own sounds, generated voices  [M13]
 
 Today every line is spoken by Piper (local, free, deterministic) or a placeholder tone, and
 `[sfx:]` / `[music:]` / `[ambience:]` play procedural placeholders from `AudioLibrary`. This plan

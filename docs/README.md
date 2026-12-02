@@ -315,7 +315,7 @@ Crew roles as layers (writer, casting, sets, blocking, coverage, editing, prep c
       the kits). The van's `wheel-*` nodes spin with the Mover as-is.
 - Realistic faces + lip sync: separate plan, later.
 
-### M12 — Audio sources: recorded takes, own sounds, generated voices  ⬜  (plan: [`plan-audio.md`](plan-audio.md))
+### M13 — Audio sources: recorded takes, own sounds, generated voices  ⬜  (plan: [`plan-audio.md`](plan-audio.md))
 Each line takes the most specific audio it has: recorded take → generated voice (cached, no
 network at render) → Piper → tone. Personal/client audio lives in a private media folder.
 - [ ] **Sources + takes + own sounds**: line ids, take import/stale check, sfx/music/ambience files
