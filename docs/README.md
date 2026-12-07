@@ -326,6 +326,20 @@ network at render) → Piper → tone. Personal/client audio lives in a private 
 - [ ] **Recording workflow**: voice-actor sheet, mic recording tool, Studio Record button
 - [ ] **Speech-to-speech + designed voices**; consent required for cloned voices
 
+### M14 — Public-domain content packs  ⬜ ideas  (plan: [`plan-content-packs.md`](plan-content-packs.md))
+A shared archetype cast + generic sets, then packs that are mostly scripts and casting.
+- [ ] **Core A**: 8 archetypes, field + forest sets, pack folder convention
+- [ ] **Packs**: Aesop, Tolstoy+ (*How Much Land* in full), then Grimm, Holmes, Gothic, Shakespeare, myths
+- [ ] **Ideas & algorithms pack**: data-driven walkthroughs (sorting, Hanoi, Dijkstra, *Meno*)
+- [ ] **Formats**: bedtime, trickster, mystery, socratic, rule-of-three, soliloquy, court-satire
+
+### M15 — Learning: filmmaking course, live DIY, "how they did it"  ⬜ ideas  (plan: [`plan-learning.md`](plan-learning.md))
+Vids1 teaches by showing its own source: every lesson is an episode.
+- [ ] **Film School**: ~12 lessons, each wrong-then-right with an exercise
+- [ ] **Live mode**: save the script, the scene replays; step-through Director
+- [ ] **How they did it**: film history (Méliès, Muybridge, Kuleshov), science, how things are made
+- [ ] **Workshop kit**: facilitator guide, cheat sheets, offline bundle
+
 ### M8 — Story graph (multi-path stories)  ⬜  (research done; see progress log)
 Prior art: Ink/Twine/Yarn for authoring; formal models (choices-as-edges/nodes, hypertext,
 storylets/quality-based, character supernodes). Maps cleanly onto us:
@@ -466,6 +480,12 @@ storylets/quality-based, character supernodes). Maps cleanly onto us:
   `episodes/pd_demo.md`. Verified (Godot 4.7): both build in the real Director flow and render
   clean, exit 0; bespoke `leo` unchanged. This unlocks cheap population of the PD library (M9)
   — a sample is now a `.tres` (+ optional textures), not a hand-built scene.
+
+- **2026-12-07** — **Planned M14 + M15 (ideas).** `plan-content-packs.md`: public-domain
+  packs on a shared archetype cast and generic sets, an ideas/algorithms pack, new formats, and
+  licensing rules (PD translation, book not film, trademarks, CC0 recordings).
+  `plan-learning.md`: a Film School course (wrong-then-right lessons), live DIY sessions (live
+  mode, step-through Director, workshop kit), and "how they did it" reenactments.
 
 ---
 
