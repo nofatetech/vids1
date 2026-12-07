@@ -383,6 +383,21 @@ static func _parse_front_line(raw: String, ep: EpisodeScript) -> void:
 		"voices":   # voices: { narrator: en_US-lessac-high }
 			for k in _parse_inline_map(val):
 				ep.voices[k] = _unquote(str(_parse_inline_map(val)[k]))
+		"based_on": ep.based_on = _unquote(val)
+		"based_on_url": ep.based_on_url = _unquote(val)
+		"author": ep.author = _unquote(val)
+		"license": ep.license = _unquote(val)
+		"remix_of": ep.remix_of = _unquote(val)
+		"description": ep.description = _unquote(val)
+		"end_credits": ep.end_credits = _unquote(val).to_lower()   # card | roll | off
+		"credits":   # credits: { Music: Grieg, rendered by us, Thanks: … } (no commas inside values)
+			var m := _parse_inline_map(val)
+			for k in m:
+				ep.credits[_unquote(str(k))] = _unquote(str(m[k]))
+		"tags":   # tags: [fable, tolstoy]  /  tags: fable, tolstoy
+			for v in val.trim_prefix("[").trim_suffix("]").split(","):
+				if v.strip_edges() != "":
+					ep.tags.append(_unquote(v.strip_edges()))
 		"voiceover":   # voiceover: narrator  /  voiceover: [narrator, host]
 			for v in val.trim_prefix("[").trim_suffix("]").split(","):
 				if v.strip_edges() != "":

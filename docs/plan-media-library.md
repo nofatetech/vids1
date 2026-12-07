@@ -144,16 +144,80 @@ dip-to-black.
   recorded on fetch).
 - A catalog check: every committed media file has a `LICENSES/` note and a catalog entry.
 
-## 7. Credits
+## 7. Credits, metadata and sharing
 
-**An end-credits card generated from the licenses** of everything an episode used: CC BY items
-must be credited, and crediting CC0/PD sources is good manners and good marketing ("Music:
-Grieg, rendered by Vids1; Narration: LibriVox volunteer …"). Also a `--credits` text dump for
-video descriptions.
+Credits are the license record made visible, and they double as the share and discovery layer:
+every video says what it's made of, what it's based on, and where it came from, in a form
+people, platforms and search engines can follow.
+
+### Built (first slice, `domains/credits/`)
+
+Gathered from what the episode actually uses, so they can't drift:
+- **Groups:** story (`based_on`, `based_on_url`, `author`, `license`, `remix_of`,
+  `description`, `tags`, extra `credits: { Label: text }`), cast (character, universe, each
+  voice model and its license), sets/models/art (set `LICENSE.txt` notes, `assets.json`
+  entries, the 3D rig, `universes/<u>/LICENSES/<id>.md`, `media/LICENSES/<name>.md`), sound
+  (names used; procedural for now).
+- **Rendered:** after the last line, a 4 s **card** (default), a **roll**, or **off**
+  (`end_credits:` in the frontmatter, `--end-credits` on render.sh). Sources are grouped by
+  author and license ("Poly Haven (CC0) · Quaternius (CC0)"); type shrinks to fit any aspect.
+- **Sidecars** beside the MP4: `.credits.json` (cast, voices, sources, licenses, lineage,
+  chapters, `commercial_use`, `script_sha256`), `.jsonld` (schema.org `VideoObject`:
+  `isBasedOn`, `citation`, `character`, `hasPart` clips, `license`, `keywords`),
+  `.description.txt` (logline, based-on link, YouTube chapters when valid, credits, tool link,
+  hashtags incl. `#MadeWithVids1`).
+- **In the MP4:** title, artist, description, synopsis, copyright, comment, and **scene
+  chapters** (each `## Scene` is a chapter; the credits are the last one).
+- **Prep check:** a `Credits:` line (sources, end-credits mode, commercial use) and a warning
+  for every non-commercial or unknown-license part (e.g. the ryan voice, CC BY-NC-SA).
+- `./render.sh <ep> --credits` writes the sidecars and prints the description without rendering.
+  `tools/piper_voice.py` now saves each voice's MODEL_CARD so credits can read its license.
+
+### Possibilities (network effects, connections, sharing)
+
+**Connections:**
+- **Credits index:** scan every `output/*.credits.json` into a graph: videos per character,
+  per source work, per set, per asset author. "Everything based on Tolstoy", "every Fox video".
+- **Obsidian notes** per source work, character and asset author, with backlinks to the
+  episodes that use them (the vault already works this way).
+- **Wikidata IDs** (`based_on_wikidata: Q…`) so the source work joins the world's knowledge
+  graph and its pages; same for real people in "how they did it" stories.
+- **People registry** (`people/<id>.md`: name, role, handles per platform) and a `crew:`
+  frontmatter (writer, director, voice actors from M13 takes, translators). People share
+  videos they're credited in; credit with their handles.
+
+**Lineage and remix:**
+- `remix_of` chains into a **remix tree**; a Studio "Remix" button copies an episode and fills
+  `remix_of` and the upstream credits automatically.
+- **Open source video:** publish the episode `.md` + credits next to the video so anyone can
+  re-render or remix it; a "Remix this" link and **QR code** on the end card.
+- **License compatibility check:** if any source is BY-SA, suggest the video be BY-SA; if any
+  is NC, the video can't be commercial (already flagged); CC BY sources must be listed with a
+  license link (the card and description do).
+
+**Sharing:**
+- **Per-platform share text:** `--share youtube|shorts|tiktok|reels|x|bluesky|mastodon|linkedin`
+  (length limits, hashtag counts, chapters only where supported, UTM-tagged links).
+- **Subtitles:** SRT/VTT from the lines (accessibility, SEO, and M6 translations).
+- **Thumbnails / poster:** a picked frame + title; a contact sheet for review.
+- **Web page per video:** a static page (player, JSON-LD, script, credits, Remix link), e.g. on
+  GitHub Pages; series pages with `CreativeWorkSeries` JSON-LD from the show/season.
+- **Feeds:** RSS for a show; an audio-only podcast render with the same credits.
+
+**Trust and provenance:**
+- **AI disclosure:** platforms ask whether voices/visuals are synthetic; a `synthetic:` field
+  in the metadata and an optional "Synthetic voices" line on the card.
+- **C2PA content credentials:** a signed manifest (tool, sources, script hash) embedded in the
+  MP4, so the credits travel with the file.
+- **Script hash** (built) lets a page prove which script a video came from.
+
+**Studio:** a Credits tab (preview the card, copy the description, warnings), and credits
+localized with M6.
 
 ## 8. Slices
 
-1. **Catalog + credits:** `audio/catalog.json`, license notes check, end-credits card.
+1. ~~**Credits:** end card/roll, sidecars, MP4 tags + chapters, commercial-use check.~~ Done.
+   **Catalog:** `audio/catalog.json`, license-note check for every committed media file.
 2. **Music render pipeline:** FluidSynth + SoundFont, 8 PD cues mapped to moods.
 3. **CC0 sfx/ambience starter kit:** Kenney + NPS + generated, 30 sounds, one bed per set.
 4. **`silent` look + iris transition + intertitles** (unblocks the film-history pilot in M15).

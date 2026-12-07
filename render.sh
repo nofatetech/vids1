@@ -3,6 +3,7 @@
 #
 #   ./render.sh <episode> [style] [--lang <code>] [--stage 2d|3d] [--body mannequin|rigged|blocky]
 #               [--tier previs] [--check | --no-check] [--lufs -16|off]
+#               [--end-credits card|roll|off] [--credits]
 #
 #   <episode>  name (cow), file (cow.md) or path (episodes/cow.md)
 #   [style]    wide | vertical | square | anaglyph | bw | crt | a universe style id.
@@ -23,17 +24,25 @@
 #   --no-check render even if the prep check finds errors.
 #   --lufs     loudness target for the final mix (EBU R128, two-pass): default -16 (web/social;
 #              YouTube plays at -14), or `off` to keep the raw mix.
+#   --end-credits  the credits shown after the last line: card (default, 4 s), roll, or off.
+#              Overrides the episode's `end_credits:`.
+#   --credits  only write the credits and share files (below, without chapters) and print the
+#              description; no render.
 #
-# Output: output/<episode>[_<style>].mp4 (AVI kept only if ffmpeg is missing).
+# Output: output/<episode>[_<style>].mp4 (AVI kept only if ffmpeg is missing), with title,
+# credits and scene chapters in its metadata, plus beside it:
+#   .credits.json (cast, voices, sources, licenses, lineage), .jsonld (schema.org VideoObject),
+#   .description.txt (share text: logline, chapters, credits, hashtags).
 # Needs a display: Movie Maker can't rasterize under --headless. On a box without one,
 # xvfb-run is used when installed.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-usage() { sed -n '2,27p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-1}"; }
+usage() { sed -n '2,36p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-1}"; }
 die() { echo "render.sh: $*" >&2; exit 1; }
 
 episode="" style="" lang="" force_stage="" body="" tier="" check_only="" no_check="" lufs="-16"
+end_credits="" credits_only=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -h|--help) usage 0 ;;
@@ -46,6 +55,9 @@ while [[ $# -gt 0 ]]; do
             [[ "$tier" == final ]] && tier="" ;;
     --check) check_only=1; shift ;;
     --no-check) no_check=1; shift ;;
+    --end-credits) [[ $# -ge 2 ]] || die "--end-credits needs card, roll or off"; end_credits="$2"; shift 2
+            [[ "$end_credits" =~ ^(card|roll|off)$ ]] || die "--end-credits must be card, roll or off" ;;
+    --credits) credits_only=1; shift ;;
     --lufs) [[ $# -ge 2 ]] || die "--lufs needs a number (e.g. -14) or off"; lufs="$2"; shift 2 ;;
     -*) die "unknown option $1" ;;
     *) if [[ -z "$episode" ]]; then episode="$1"; elif [[ -z "$style" ]]; then style="$1"
@@ -123,15 +135,30 @@ if [[ -n "$resolution" ]]; then
   printf '[display]\n\nwindow/size/viewport_width=%s\nwindow/size/viewport_height=%s\n' "$w" "$h" > override.cfg
 fi
 
+out="output/$name${force_stage:+_$force_stage}${style:+_$style}${body:+_$body}${tier:+_$tier}"
+
+# --- credits only: write the share files and print the description ---
+if [[ -n "$credits_only" ]]; then
+  mkdir -p output
+  credit_args=(--credits --episode "res://$episode" --meta-out "$PWD/$out")
+  [[ -n "$lang" ]] && credit_args+=(--language "$lang")
+  [[ -n "$force_stage" ]] && credit_args+=(--stage "$force_stage")
+  "$godot_bin" --headless --path . res://scenes/main.tscn -- "${credit_args[@]}" 2>&1 \
+    | grep -vE "^(Godot Engine|\[Director\]|\[Log\]|$)" || true
+  echo "render.sh: wrote $out.credits.json, $out.jsonld, $out.description.txt"
+  exit 0
+fi
+
 # --- prep check (script supervisor): fail in a second, not halfway through a render ---
 check_args=(--check --episode "res://$episode")
+[[ -n "$end_credits" ]] && check_args+=(--end-credits "$end_credits")
 [[ -n "$lang" ]] && check_args+=(--language "$lang")
 [[ -n "$force_stage" ]] && check_args+=(--stage "$force_stage")
 set +e
 check_out=$("$godot_bin" --headless --path . res://scenes/main.tscn -- "${check_args[@]}" 2>&1)
 check_code=$?
 set -e
-grep -E "^(── Call sheet|Title:|Data:|Cast:|Marks|Setups:|Shots called|Lines:|WARN  |ERROR |Prep check:)|SCRIPT ERROR" <<<"$check_out" || true
+grep -E "^(── Call sheet|Title:|Data:|Cast:|Marks|Setups:|Shots called|Lines:|Credits:|WARN  |ERROR |Prep check:)|SCRIPT ERROR" <<<"$check_out" || true
 grep -q "^Prep check:" <<<"$check_out" || { echo "render.sh: the prep check did not finish (see above)"; check_code=1; }
 if [[ -n "$check_only" ]]; then exit "$check_code"; fi
 if [[ $check_code -ne 0 && -z "$no_check" ]]; then
@@ -140,15 +167,15 @@ fi
 
 # --- render ---
 mkdir -p output
-out="output/$name${force_stage:+_$force_stage}${style:+_$style}${body:+_$body}${tier:+_$tier}"
-user_args=(--render --episode "res://$episode")
+user_args=(--render --episode "res://$episode" --meta-out "$PWD/$out")
+[[ -n "$end_credits" ]] && user_args+=(--end-credits "$end_credits")
 [[ -n "$style" ]] && user_args+=(--style "$style")
 [[ -n "$lang" ]] && user_args+=(--language "$lang")
 [[ -n "$force_stage" ]] && user_args+=(--stage "$force_stage")
 [[ -n "$body" ]] && user_args+=(--body "$body")
 [[ -n "$tier" ]] && user_args+=(--tier "$tier")
 echo "render.sh: $episode → $out.mp4 (style: ${effective:-default}${resolution:+, ${resolution/ /×}}${renderer:+, stage 3d}${tier:+, previs})"
-rm -f "$out.avi"
+rm -f "$out.avi" "$out.ffmeta"
 "${runner[@]}" "$godot_bin" --path . "${renderer[@]}" --fixed-fps 30 --write-movie "$out.avi" res://scenes/main.tscn \
   -- "${user_args[@]}" 2>&1 | grep -E "Director|Stage3D|Editor|Done recording|frames at|ERROR|WARNING" || true
 [[ -s "$out.avi" ]] || die "render produced no video ($out.avi missing or empty)"
@@ -166,8 +193,11 @@ if command -v ffmpeg >/dev/null; then
       af=(-af "loudnorm=I=$lufs:TP=-1.5:LRA=11:measured_I=$(val input_i):measured_TP=$(val input_tp):measured_LRA=$(val input_lra):measured_thresh=$(val input_thresh):offset=$(val target_offset):linear=true" -ar 48000)
     fi
   fi
-  ffmpeg -loglevel error -y -i "$out.avi" -c:v libx264 -pix_fmt yuv420p "${af[@]}" -c:a aac -b:a 160k -movflags +faststart "$out.mp4"
-  rm -f "$out.avi"
+  # Title, credits and scene chapters (written by the Director) go into the MP4's metadata.
+  meta=()
+  [[ -s "$out.ffmeta" ]] && meta=(-i "$out.ffmeta" -map 0 -map_metadata 1 -map_chapters 1)
+  ffmpeg -loglevel error -y -i "$out.avi" "${meta[@]}" -c:v libx264 -pix_fmt yuv420p "${af[@]}" -c:a aac -b:a 160k -movflags +faststart "$out.mp4"
+  rm -f "$out.avi" "$out.ffmeta"
   echo "render.sh: done → $out.mp4"
 else
   echo "render.sh: ffmpeg not on PATH; kept $out.avi (MJPEG, plays poorly in browsers)"

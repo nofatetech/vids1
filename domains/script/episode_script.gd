@@ -19,6 +19,16 @@ extends Resource
 @export var voiceover: Array = []     # aliases heard but not seen (a narrator)
 @export var captions: String = "names"  # caption prefix: names (character) | roles (script alias) | off
 @export var voice_speed: float = 1.0  # speech speed for every line (1.2 = 20% faster), on top of moods
+# Credits & sharing (domains/credits/credits.gd): who made it, what it's based on, how it's shared.
+@export var based_on: String = ""     # the source work: "How Much Land Does a Man Need? by Leo Tolstoy (1886)"
+@export var based_on_url: String = "" # where to read it (Gutenberg, Wikisource, Wikidata)
+@export var author: String = ""       # who wrote this episode's script
+@export var license: String = ""      # this video's own license, e.g. "CC BY 4.0"
+@export var remix_of: String = ""     # the episode or video this one was made from (lineage)
+@export var description: String = ""  # one-line logline for share text and metadata
+@export var tags: Array = []          # hashtags / keywords
+@export var credits: Dictionary = {}  # extra credit lines: { Music: "...", Thanks: "..." }
+@export var end_credits: String = "card"  # rendered credits: card | roll | off
 @export var beats: Array = []
 var problems: Array = []              # parser warnings (skipped directives), for the prep check
 var data_errors: Array = []           # data-driven episodes: missing files / unknown {{names}}

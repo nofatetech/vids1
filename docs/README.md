@@ -342,7 +342,8 @@ Vids1 teaches by showing its own source: every lesson is an episode.
 
 ### M16 — Free media library: music, MIDI, sound, assets, shaders  ⬜ ideas  (plan: [`plan-media-library.md`](plan-media-library.md))
 What fills the M13 media folders, all CC0/PD or ours, fetched or generated ahead of render.
-- [ ] **Catalog + credits**: `audio/catalog.json`, license check, generated end-credits card
+- [x] **Credits** (2026-12-07): end card/roll/off, `.credits.json` + `.jsonld` + `.description.txt`, MP4 tags + scene chapters, commercial-use check
+- [ ] **Catalog**: `audio/catalog.json`, license-note check for every media file
 - [ ] **Music**: PD scores (OpenScore, Mutopia) rendered with a SoundFont; mood cues; leitmotifs; generated beds
 - [ ] **Sound**: CC0 + US-government sfx/ambience, generated sfx, our own CC0 foley kit
 - [ ] **Voices + assets**: LibriVox narration, Smithsonian/NASA 3D, museum CC0 art, early film
@@ -499,6 +500,18 @@ storylets/quality-based, character supernodes). Maps cleanly onto us:
   by us with a SoundFont, generated beds, leitmotifs, US-PD old recordings), sfx/ambience (CC0,
   US-government, generated, our own foley), LibriVox narration, CC0 3D/2D/film sources, period /
   storybook / teaching shader looks, and a credits card generated from licenses.
+
+- **2026-12-07** — **M16 slice 1: credits, metadata, chapters.** New `domains/credits/`:
+  `Credits` gathers story (`based_on`, `author`, `license`, `remix_of`, `description`, `tags`,
+  `credits:` extras), cast + voice licenses, set/rig/character/slide license notes and sounds
+  from what the episode uses. `EndCredits` draws a 4 s card (default) or a roll after the last
+  line (`end_credits:` / `--end-credits card|roll|off`). The Director tracks scene chapters on
+  the frame-delta clock (exact under Movie Maker; the frame counter ran ~4× fast) and writes
+  `.credits.json`, `.jsonld` (schema.org VideoObject) and `.description.txt`; render.sh muxes
+  title, description and chapters into the MP4. Prep check adds a `Credits:` line and warns on
+  non-commercial or unknown-license parts. `--credits` writes the sidecars without rendering.
+  Verified: pd_demo (2D, card, 14.2 s, chapters at 0 / 9.66 s) and blocky_demo (3D, roll), tags
+  and chapters read back with ffprobe.
 
 ---
 

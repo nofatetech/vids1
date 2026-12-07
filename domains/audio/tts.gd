@@ -45,6 +45,10 @@ static func _piper_bin() -> String:
 static func _model_path(model: String) -> String:
 	return _piper_dir() + "/voices/" + model + ".onnx"
 
+## The voice's MODEL_CARD (training-data license), saved beside the model by tools/piper_voice.py.
+static func model_card_path(model: String) -> String:
+	return _model_path(model) + ".MODEL_CARD"
+
 static func _cache_dir() -> String:
 	var d := OS.get_user_data_dir() + "/tts_cache"
 	DirAccess.make_dir_recursive_absolute(d)

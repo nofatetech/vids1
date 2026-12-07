@@ -38,6 +38,13 @@ static func ids() -> Array:
 	_ensure_index()
 	return _index.keys()
 
+## The universe folder a character id comes from ("" if unknown).
+static func universe_of(id: String) -> String:
+	var path := _scene_path(id)
+	if path == "":
+		return ""
+	return path.trim_prefix(UNIVERSES_DIR + "/").get_slice("/", 0)
+
 static func rescan() -> void:
 	_index.clear()
 	_ensure_index()

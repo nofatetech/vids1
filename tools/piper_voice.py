@@ -53,6 +53,9 @@ def main():
         text = urllib.request.urlopen(urllib.request.Request(card, headers={"User-Agent": "vids1-voice-fetch"}), timeout=60).read().decode()
     except OSError:
         text = ""
+    if text:   # kept beside the model: Vids1's credits read the license from it
+        with open(os.path.join(DIR, name + ".onnx.MODEL_CARD"), "w") as f:
+            f.write(text)
     lic = [l.strip("* ").strip() for l in text.splitlines() if l.strip("* ").lower().startswith(("license", "url"))]
     print("dataset: " + ("; ".join(lic) if lic else "unknown (check the MODEL_CARD)"))
     low = text.lower()

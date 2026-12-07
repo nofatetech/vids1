@@ -5,6 +5,10 @@ language: en
 stage: 3d
 set: kitchen_night
 cast: { farmer: farmer, devil: devil, kid: kid }
+based_on: "How Much Land Does a Man Need? by Leo Tolstoy (1886), public domain"
+description: A farmer wants a little more land. A stranger offers all he can walk in a day.
+license: CC BY 4.0
+tags: [tolstoy, fable, publicdomain]
 ---
 
 ## INT. KITCHEN — NIGHT {mood: calm}

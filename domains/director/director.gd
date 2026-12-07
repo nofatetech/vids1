@@ -24,6 +24,9 @@ var _episode_language := ""
 var _fallback_language := ""   # show/season default, passed by the Studio dock via --language
 var _spans := {}   # "music"/"ambience" name -> AudioStreamPlayer (active spans)
 var _slide: Control   # current presentation media (image/video/placeholder); one at a time
+var _episode_path := ""
+var _chapters := []   # {start, end, title} per scene, in seconds of the rendered video
+var _clock := 0.0      # seconds since the first frame (see _now)
 
 # Mood state (set per scene; defaults = neutral).
 var _episode_mood := ""
@@ -55,6 +58,7 @@ func run() -> void:
 		_default_bg = bg.color
 	var script := ScriptParser.parse_file(path)
 	_script = script
+	_episode_path = path
 	_episode_language = script.language
 	_episode_mood = script.mood
 	_episode_style = script.style
@@ -74,6 +78,14 @@ func run() -> void:
 	if "--check" in OS.get_cmdline_user_args():   # render.sh --check: prep check only
 		_prep_check(script)
 		return
+	if "--credits" in OS.get_cmdline_user_args():   # render.sh --credits: sidecars only, no render
+		var c := _credits(script)
+		var out := _cmdline_value("--meta-out")
+		if out != "":
+			c.write(out)
+		print(c.description())
+		get_tree().quit()
+		return
 	if script.stage == "3d":
 		_build_stage_3d(script)
 	else:
@@ -82,6 +94,7 @@ func run() -> void:
 
 	for i in script.beats.size():
 		var beat: Dictionary = script.beats[i]
+		_chapter(str(beat.get("scene", "")))
 		_maybe_apply_mood(beat)
 		match beat.get("type"):
 			"say": await _play_say(beat, i)
@@ -96,6 +109,11 @@ func run() -> void:
 	_stop_all_spans()
 	_clear_slide()
 	_set_subtitle("", "")
+	await _end_credits(script)
+	_close_chapter()
+	var meta_out := _cmdline_value("--meta-out")
+	if meta_out != "":
+		_credits(script).write(meta_out, _chapters, _now())
 	EventBus.episode_finished.emit()
 	Log.info("Episode finished", "Director")
 	# Quit so Movie Maker finalizes the file. The engine consumes --write-movie before
@@ -447,8 +465,57 @@ func _prep_check(script: EpisodeScript) -> void:
 	var check := PrepCheck.new()
 	check.run(script, script.stage, _resolve_set_id(script) if script.stage == "3d" else "",
 		_fallback_language, self)
+	var c := _credits(script)
+	check.sheet.append("Credits: %d source%s, end credits %s, commercial use %s" % [c.sources.size(),
+		"" if c.sources.size() == 1 else "s", _end_credits_mode(script), "ok" if c.commercial_ok() else "NO"])
+	for n in c.notices:
+		check.warnings.append("Credits: " + str(n))
 	print(check.report())
 	get_tree().quit(0 if check.ok() else 1)
+
+# --- credits & chapters (domains/credits/) ---
+
+func _credits(script: EpisodeScript) -> Credits:
+	return Credits.build(script, _episode_path, script.stage,
+		_resolve_set_id(script) if script.stage == "3d" else "", _fallback_language)
+
+## card | roll | off: the render flag (--end-credits) beats the frontmatter (`end_credits:`).
+func _end_credits_mode(script: EpisodeScript) -> String:
+	var m := _cmdline_value("--end-credits")
+	if m == "":
+		m = script.end_credits
+	return m if m in ["card", "roll", "off"] else "card"
+
+func _end_credits(script: EpisodeScript) -> void:
+	var mode := _end_credits_mode(script)
+	if mode == "off":
+		return
+	_chapter("Credits")
+	var ec := EndCredits.new()
+	add_child(ec)
+	await ec.play(_credits(script).card_lines(), mode, _viewport_size())
+
+## Seconds into the video: the sum of frame deltas, which Movie Maker fixes at 1/fps, so it
+## matches the recorded timeline exactly (and timers run on the same clock).
+func _now() -> float:
+	return _clock
+
+func _process(delta: float) -> void:
+	_clock += delta
+
+## A new scene starts a chapter (the scene heading is its title).
+func _chapter(scene: String) -> void:
+	if scene == "" or (not _chapters.is_empty() and _chapters[-1].title == scene):
+		return
+	var t := _now()
+	if _chapters.is_empty():
+		t = 0.0   # the first chapter opens the video
+	_close_chapter(t)
+	_chapters.append({"title": scene, "start": snappedf(t, 0.001), "end": -1.0})
+
+func _close_chapter(t := -1.0) -> void:
+	if not _chapters.is_empty() and _chapters[-1].end < 0.0:
+		_chapters[-1].end = snappedf(t if t >= 0.0 else _now(), 0.001)
 
 ## Set, most specific first: frontmatter `set:` -> first scene's location + time as a slug
 ## ("kitchen — night" / "INT. KITCHEN — NIGHT" -> kitchen_night) -> location alone -> "" (void).

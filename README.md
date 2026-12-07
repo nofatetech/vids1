@@ -37,7 +37,14 @@ lucas: Prove it.
 ./render.sh cookie_screenplay --check    # call sheet + problems, in a second
 ./render.sh order_journey --tier previs  # fast grey-box draft
 ./render.sh cow vertical                 # 1080×1920
+./render.sh blocky_demo --credits        # credits + share files only, no render
 ```
+
+Every render ends with a credits card (`end_credits: card | roll | off`) and writes, beside the
+MP4, `.credits.json`, `.jsonld` (schema.org) and `.description.txt` (share text with chapters).
+Frontmatter for them: `based_on`, `based_on_url`, `author`, `license`, `remix_of`,
+`description`, `tags: [..]`, `credits: { Music: .. }`. The MP4 carries the title and scene
+chapters. The prep check flags non-commercial voices or assets.
 
 Renders need a display (not `--headless`). In the editor, the **Vids Studio** dock lists
 episodes and runs check, draft and render.
