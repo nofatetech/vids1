@@ -340,6 +340,14 @@ Vids1 teaches by showing its own source: every lesson is an episode.
 - [ ] **How they did it**: film history (Méliès, Muybridge, Kuleshov), science, how things are made
 - [ ] **Workshop kit**: facilitator guide, cheat sheets, offline bundle
 
+### M16 — Free media library: music, MIDI, sound, assets, shaders  ⬜ ideas  (plan: [`plan-media-library.md`](plan-media-library.md))
+What fills the M13 media folders, all CC0/PD or ours, fetched or generated ahead of render.
+- [ ] **Catalog + credits**: `audio/catalog.json`, license check, generated end-credits card
+- [ ] **Music**: PD scores (OpenScore, Mutopia) rendered with a SoundFont; mood cues; leitmotifs; generated beds
+- [ ] **Sound**: CC0 + US-government sfx/ambience, generated sfx, our own CC0 foley kit
+- [ ] **Voices + assets**: LibriVox narration, Smithsonian/NASA 3D, museum CC0 art, early film
+- [ ] **Looks**: silent, storybook, engraving, shadow theater, stop motion, teaching x-ray views
+
 ### M8 — Story graph (multi-path stories)  ⬜  (research done; see progress log)
 Prior art: Ink/Twine/Yarn for authoring; formal models (choices-as-edges/nodes, hypertext,
 storylets/quality-based, character supernodes). Maps cleanly onto us:
@@ -486,6 +494,11 @@ storylets/quality-based, character supernodes). Maps cleanly onto us:
   licensing rules (PD translation, book not film, trademarks, CC0 recordings).
   `plan-learning.md`: a Film School course (wrong-then-right lessons), live DIY sessions (live
   mode, step-through Director, workshop kit), and "how they did it" reenactments.
+
+- **2026-12-07** — **Planned M16 (ideas).** `plan-media-library.md`: music (PD scores rendered
+  by us with a SoundFont, generated beds, leitmotifs, US-PD old recordings), sfx/ambience (CC0,
+  US-government, generated, our own foley), LibriVox narration, CC0 3D/2D/film sources, period /
+  storybook / teaching shader looks, and a credits card generated from licenses.
 
 ---
 
