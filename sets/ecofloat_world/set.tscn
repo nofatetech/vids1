@@ -1,0 +1,16 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://sets/ecofloat_world/ecofloat_world.gd" id="1"]
+
+[node name="EcoFloatWorld" type="Node3D"]
+script = ExtResource("1")
+max_camera_distance = 2000.0
+nav_cell_size = 0.5
+
+[node name="Marks" type="Node3D" parent="."]
+
+[node name="center" type="Marker3D" parent="Marks"]
+
+[node name="Setups" type="Node3D" parent="."]
+
+[node name="Props" type="Node3D" parent="."]
