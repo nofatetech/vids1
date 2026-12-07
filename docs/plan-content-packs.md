@@ -140,6 +140,9 @@ works. The Director turns each data step into blocking (`[walk:]`, `[place:]`).
 
 ## 8. Audio per pack
 
+Sources, MIDI rendering, generated audio and looks: see
+[`plan-media-library.md`](plan-media-library.md) (M16).
+
 A small CC0 kit shared by all packs: ambiences (forest, wind, rain, crowd, fire, sea, night),
 foley (footsteps, door, knock, hoof, thunder), stingers. PD music cues mapped to moods: Grieg
 (*Hall of the Mountain King*, tense), Satie (calm), Joplin (comic), Bach (formal), Mussorgsky
