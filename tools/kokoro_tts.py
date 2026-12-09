@@ -4,6 +4,7 @@
     tools/kokoro_tts.py install            # venv + model into ~/Apps/kokoro (GPU build if nvidia-smi works)
     tools/kokoro_tts.py --list             # installed voices
     tools/kokoro_tts.py say af_heart "Hello there." [-o out.wav] [--speed 1.0]   # audition
+    tools/kokoro_tts.py sample [-o dir] [--langs abe] ["text with {name}"]      # one wav per voice
     tools/kokoro_tts.py serve              # used by Vids1 (domains/audio/tts.gd), see below
 
 Characters and episodes pick a Kokoro voice with the `kokoro:` prefix, e.g.
@@ -161,6 +162,27 @@ def say(argv):
     print(a.out)
 
 
+def sample(argv):
+    """A casting sampler: every voice of the chosen languages says a line, one wav each."""
+    import argparse
+    import soundfile as sf
+    p = argparse.ArgumentParser(prog="kokoro_tts.py sample")
+    p.add_argument("text", nargs="?", help="line to say; {name} becomes the voice's name")
+    p.add_argument("-o", "--out", default="kokoro-sampler")
+    p.add_argument("--langs", default="abe", help="language letters, e.g. abe = US, UK, Spanish")
+    a = p.parse_args(argv)
+    default = {"e": "¡Hola! Soy {name}. ¿Quién se comió la última galleta?"}
+    os.makedirs(a.out, exist_ok=True)
+    k = _load()
+    for v in sorted(k.get_voices()):
+        if v[:1] not in a.langs or v[:1] not in LANGS:
+            continue
+        line = (a.text or default.get(v[:1], "Hi, I'm {name}. You took the last cookie, didn't you?"))
+        samples, rate = k.create(line.format(name=v.split("_", 1)[1].capitalize()), voice=v, lang=lang_of(v))
+        sf.write(os.path.join(a.out, v + ".wav"), samples, rate)
+        print(v)
+
+
 def list_voices():
     for v in sorted(_load().get_voices()):
         if v[:1] in LANGS:
@@ -179,9 +201,10 @@ def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "-h"
     if cmd == "install":
         install()
-    elif cmd in ("serve", "say", "--list"):
+    elif cmd in ("serve", "say", "sample", "--list"):
         _reexec_in_venv()
-        {"serve": serve, "--list": list_voices}.get(cmd, lambda: say(sys.argv[2:]))()
+        {"serve": serve, "--list": list_voices, "say": lambda: say(sys.argv[2:]),
+         "sample": lambda: sample(sys.argv[2:])}[cmd]()
     else:
         print(__doc__)
         sys.exit(0 if cmd in ("-h", "--help") else 1)

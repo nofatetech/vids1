@@ -1,7 +1,8 @@
 # Public Domain — sample character library
 
-A shared pool of **CC0 / public-domain** characters any Show or Movie can cast from. Empty for
-now on purpose; fill `characters/` over time. `CastRegistry` discovers characters here the same
+A shared pool of **CC0 / public-domain** characters any Show or Movie can cast from: `sage`,
+`glyph`, and the blocky `farmer`, `devil`, `kid` so far (who they are and their voices:
+[`docs/voices.md`](../../docs/voices.md) §5). `CastRegistry` discovers characters here the same
 way it does any universe: any `characters/<id>.tscn` becomes a castable `<id>`.
 
 ## How to add a sample character
@@ -19,7 +20,9 @@ the look from its `Look` fields). Two looks:
 For a 3D block figure (toy-brick style) add `body = "blocky"` plus optional clothes, build and
 accessories: see `docs/plan-3d.md` §4 "Blocky cast" (`farmer`, `devil`, `kid` are samples).
 
-Then fill identity/voice/bible (`id`, `display_name`, `voices`, `bio`, `tags`). If the art is
+Then fill identity/voice/bible (`id`, `display_name`, `voices`, `bio`, `tags`). Pick a voice
+from [`docs/voices.md`](../../docs/voices.md): `kokoro:<voice>` (natural, Apache-2.0) or a
+commercially safe Piper model, and add the character to its §5 table. If the art is
 sourced (not ours), add its license/attribution under `LICENSES/` — see below.
 
 > Need full control (a bespoke rig, layered art)? Author a hand-drawn `characters/<id>.tscn`
@@ -37,6 +40,6 @@ Only use **CC0 / public-domain** (or art we own). For each sourced asset add a f
 ```
 public_domain/
   universe.tres        this pack's identity
-  characters/          <id>.tscn per character (currently empty)
+  characters/          <id>.tres / <id>.tscn per character
   LICENSES/            one note per sourced asset (source, author, license)
 ```

@@ -320,7 +320,7 @@ Crew roles as layers (writer, casting, sets, blocking, coverage, editing, prep c
 
 ### M13 — Audio sources: recorded takes, own sounds, generated voices  ⬜  (plan: [`plan-audio.md`](plan-audio.md))
 Each line takes the most specific audio it has: recorded take → generated voice (cached, no
-network at render) → Kokoro/Piper → tone. Personal/client audio lives in a private media folder.
+network at render) → Kokoro/Piper → tone. Voice catalog and cast: [`voices.md`](voices.md). Personal/client audio lives in a private media folder.
 - [x] **Kokoro voices** (local, Apache-2.0): `kokoro:<voice>`, one server process per render,
       cached per line like Piper; `tools/kokoro_tts.py` installs, lists and auditions voices
 - [ ] **ElevenLabs TTS**: `eleven:<voice_id>`, fetch-to-cache, cost estimate, `(emote)` delivery

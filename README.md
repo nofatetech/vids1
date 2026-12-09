@@ -33,7 +33,8 @@ lucas: Prove it.
    - **Piper** (small, fast): [binary](https://github.com/rhasspy/piper/releases) at
      `~/Apps/piper/piper`, voices in `~/Apps/piper/voices/` (`tools/piper_voice.py <voice>`
      installs one and prints its license).
-   Without a voice, lines play as tones.
+   Without a voice, lines play as tones. All engines, voices and who uses which:
+   [`docs/voices.md`](docs/voices.md).
 3. Optional big set assets: `tools/fetch_assets.py sets/<set>` (checksummed; see each set's `assets.json`).
 
 ## Use

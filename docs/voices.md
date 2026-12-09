@@ -1,0 +1,167 @@
+# Voices: options, catalog and cast
+
+Everything about who speaks how: the voice engines Vids1 has or plans, every voice you can
+pick today, and which character uses which. Updated 2026-12-09.
+
+- Plan for audio sources (takes, ElevenLabs, own sounds): [`plan-audio.md`](plan-audio.md) (M13)
+- Code: `domains/audio/tts.gd` (engines), `domains/director/director.gd` `_clip_for` (choice),
+  `domains/credits/credits.gd` (licenses)
+
+## 1. How a line gets its voice
+
+For each spoken line, most specific first:
+
+1. The episode's `voices:` frontmatter, by role alias, then by cast id:
+   `voices: { narrator: kokoro:bm_george, picker: en_US-norman-medium }`
+2. The character's `voices` for the line's language (`CharacterData.voices`, e.g.
+   `{ "en": "kokoro:am_puck", "es": "kokoro:em_alex" }`). The language comes from `@lang` on
+   the line, then the character's `language`, the episode's `language:`, `--lang`, then `en`.
+3. A placeholder tone (pitch from `voice_pitch`) if none resolves or the voice isn't installed.
+
+The voice name says the engine: `kokoro:<voice>` is Kokoro, a bare name is a Piper model.
+`eleven:<voice_id>` is reserved for ElevenLabs (planned).
+
+Delivery: the scene's **mood** sets pace (Kokoro speed, Piper `length_scale`) and, for Piper only,
+expressiveness (`noise_scale`). The episode's `voice_speed:` scales pace on top. `(emote)` in a
+line (`(whisper)`, `(angry)`) is parsed but has no effect on the voice yet (needs ElevenLabs or a
+local model with style control, §2).
+
+`./render.sh <episode> --check` prints the call sheet: each role's voice, and a warning with the
+fix when an engine or voice is missing. Credits (`output/<episode>.credits.json`) list every
+voice's license and flag non-commercial ones.
+
+## 2. Engines
+
+| Engine | Status | Quality | Cost | Offline | Emotion | License | Setup |
+|---|---|---|---|---|---|---|---|
+| **Kokoro-82M** | ✅ built | natural, best local so far | free | yes | no (speed only) | Apache-2.0 (commercial OK) | `tools/kokoro_tts.py install` |
+| **Piper** | ✅ built | robotic but clear, tiny, fast | free | yes | pace + noise | per voice (§4) | binary in `~/Apps/piper/`, `tools/piper_voice.py <voice>` |
+| **ElevenLabs** | ⬜ planned (M13 step 2) | most realistic, many voices | paid per character | cache only (fetch before render) | yes (audio tags from `(emote)`) | paid plan for commercial use | `ELEVENLABS_API_KEY` |
+| **Recorded takes** | ⬜ planned (M13 step 3) | real people | free | yes | the actor's | yours (consent for others) | `tools/takes.py` (planned) |
+| Speech-to-speech, designed and cloned voices | ⬜ planned (M13 step 5) | real performance, character voice | ElevenLabs | cache | yes | consent required for clones | — |
+
+Other local open-weight engines worth trying behind the same prefix scheme (not built):
+**Chatterbox** (MIT; emotion control, voice cloning; needs a GPU), **F5-TTS** / **XTTS-v2**
+(cloning; check licenses: XTTS is non-commercial). Kokoro stays the default because it's small,
+Apache-2.0 and fast.
+
+### Kokoro: how it runs
+
+- Installed in `~/Apps/kokoro/` (venv + `kokoro-v1.0.onnx` + `voices-v1.0.bin`, checksummed;
+  `VIDS_KOKORO_DIR` overrides). Uses the NVIDIA GPU when there is one, else the CPU.
+- A render starts `tools/kokoro_tts.py serve` on its first uncached line: ~10 s to load once,
+  then ~0.5 s per line on an RTX 3060 (CPU: several seconds per line).
+- Every line is cached in Godot's user data (`tts_cache/kokoro_<voice>_<hash>.raw`), keyed by
+  voice + pace + text: re-renders and unchanged lines cost nothing.
+- Audition: `tools/kokoro_tts.py say bm_george "Hello there." -o /tmp/george.wav`, or
+  `tools/kokoro_tts.py sample` for one file per voice. List voices: `tools/kokoro_tts.py --list`.
+
+## 3. Kokoro voice catalog
+
+41 voices are usable (Japanese and Chinese voices exist but need extra packages, not set up).
+The first letter is the language, the second the gender (f/m). **Grade** is upstream's overall
+quality grade ([hexgrad/Kokoro-82M VOICES.md](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md)):
+prefer A to C+; D voices are fine for minor roles. Spanish and Portuguese voices have no upstream grade.
+
+### English, US (`a`)
+
+| Voice | Gender | Grade | Notes |
+|---|---|---|---|
+| `af_heart` | F | **A** | best overall; warm narrator/lead |
+| `af_bella` | F | **A-** | expressive, bright |
+| `af_nicole` | F | B- | soft, close-mic (ASMR-like) |
+| `af_aoede` | F | C+ | |
+| `af_kore` | F | C+ | |
+| `af_sarah` | F | C+ | |
+| `af_alloy` | F | C | |
+| `af_nova` | F | C | |
+| `af_sky` | F | C- | younger-sounding |
+| `af_jessica` | F | D | |
+| `af_river` | F | D | |
+| `am_fenrir` | M | C+ | deep, strong |
+| `am_michael` | M | C+ | neutral adult, good narrator |
+| `am_puck` | M | C+ | playful, lively (good for kids' characters) |
+| `am_echo` | M | D | |
+| `am_eric` | M | D | |
+| `am_liam` | M | D | |
+| `am_onyx` | M | D | low, dark |
+| `am_santa` | M | D- | jolly old man |
+| `am_adam` | M | F+ | avoid |
+
+### English, British (`b`)
+
+| Voice | Gender | Grade | Notes |
+|---|---|---|---|
+| `bf_emma` | F | B- | best British |
+| `bf_isabella` | F | C | |
+| `bf_alice` | F | D | |
+| `bf_lily` | F | D | |
+| `bm_fable` | M | C | storyteller |
+| `bm_george` | M | C | older, calm (sage/narrator) |
+| `bm_lewis` | M | D+ | |
+| `bm_daniel` | M | D | |
+
+### Other languages
+
+| Language | Voices |
+|---|---|
+| Spanish (`e`) | `ef_dora` (F), `em_alex` (M), `em_santa` (M, jolly) |
+| French (`f`) | `ff_siwis` (F, B-) |
+| Italian (`i`) | `if_sara` (F, C), `im_nicola` (M, C) |
+| Portuguese, Brazil (`p`) | `pf_dora` (F), `pm_alex` (M), `pm_santa` (M) |
+| Hindi (`h`) | `hf_alpha`, `hf_beta` (F, C), `hm_omega`, `hm_psi` (M, C) |
+
+No child voices: for kids, use the youngest-sounding adults (`am_puck`, `af_sky`) or wait for
+recorded takes / ElevenLabs. Spanish has only three voices; Piper's Spanish voices (§4) add variety.
+
+## 4. Piper voices
+
+Installed here (`~/Apps/piper/voices/`), with the training data's license (from each voice's
+MODEL_CARD, saved by `tools/piper_voice.py`):
+
+| Voice | Language | Gender | License | Commercial |
+|---|---|---|---|---|
+| `en_US-ljspeech-high` | en-US | F | public domain | ✅ |
+| `en_US-joe-medium` | en-US | M | CC0 | ✅ |
+| `en_US-norman-medium` | en-US | M | public domain | ✅ |
+| `en_GB-alan-medium` | en-GB | M | Mycroft mimic3 ("see URL") | ⚠️ check |
+| `en_US-ryan-high` | en-US | M | CC BY-NC-SA 4.0 | ❌ |
+| `en_US-hfc_male-medium` | en-US | M | CC BY-NC-SA 4.0 | ❌ |
+| `es_MX-claude-high` | es-MX | M | Apache-2.0 | ✅ |
+| `es_AR-daniela-high` | es-AR | F | CC BY-SA 4.0 | ✅ (attribution, share-alike) |
+
+More at [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices); install one with
+`tools/piper_voice.py <name>`. Other commercially safe picks: `en_US-john-medium` (public
+domain), `en_GB-alba-medium` (CC BY 4.0). Avoid `lessac` (research only) for client work.
+
+## 5. Characters and their voices
+
+Characters live in `universes/<universe>/characters/`. Current voices are all Piper; the
+suggested Kokoro voice is a starting point to audition, not applied yet.
+
+| Character | Universe | Who | Voices now | ⚠️ | Suggested Kokoro | Episodes |
+|---|---|---|---|---|---|---|
+| `leo` | leo_lucas | Leo, co-lead | en `en_US-ryan-high`, es `es_MX-claude-high` | en is non-commercial | en `am_puck`, es `em_alex` | 10 (cookie, cow, taco_debate, promo_vids1, order_journey, …) |
+| `lucas` | leo_lucas | Lucas, co-lead | en `en_GB-alan-medium`, es `es_AR-daniela-high` | en license unclear; es is a female voice | en `bm_fable`, es `em_alex` or `ef_dora` | 10 (same as Leo) |
+| `sage` | public_domain | calm, data-driven | en `en_US-ryan-high` | non-commercial | `bm_george` | order_journey, pd_demo |
+| `glyph` | public_domain | image-cutout sample | en `en_GB-alan-medium` | license unclear | `bm_lewis` or `af_bella` | pd_demo |
+| `farmer` | public_domain | wants more land (blocky) | en `en_US-norman-medium` | | `am_michael` | blocky_demo |
+| `devil` | public_domain | smiling, generous offers (blocky) | en `en_US-joe-medium` | | `am_onyx` or `am_fenrir` | blocky_demo |
+| `kid` | public_domain | curious, red cap (blocky) | en `en_US-ljspeech-high` | | `af_sky` or `af_heart` | blocky_demo |
+
+Episode overrides: `order_journey` casts `narrator: sage`, `dispatcher: leo`, `picker: lucas`
+and sets `voices: { narrator: en_US-ljspeech-high, dispatcher: en_US-joe-medium, picker:
+en_US-norman-medium }` (all commercially safe Piper voices). Suggested Kokoro: narrator
+`af_heart`, dispatcher `am_michael`, picker `am_eric`.
+
+## 6. Casting a voice
+
+1. Listen: `tools/kokoro_tts.py say <voice> "<a line from the script>"`, or every voice at once:
+   `tools/kokoro_tts.py sample -o /tmp/sampler --langs ab "I'm {name}, and that's my cookie."`
+   (one wav per voice; `--langs` takes language letters, default `abe`).
+2. Try it in one episode first, without touching the character:
+   `voices: { leo: kokoro:am_puck }` in the episode frontmatter, then
+   `./render.sh <episode> --tier previs`.
+3. Keep it: set the character's `voices` (`{ "en": "kokoro:am_puck" }`) in its `.tres`/`.tscn`.
+4. Check: `./render.sh <episode> --check` shows the voice per role; the credits flag any
+   non-commercial voice before client work.
