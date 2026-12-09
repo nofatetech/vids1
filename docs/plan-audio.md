@@ -66,6 +66,8 @@ placeholder, so a typo doesn't ship a beep.
 
 ## 4. Generated voices (ElevenLabs first)
 
+Detailed plan, superseding this section where they differ: [`plan-elevenlabs.md`](plan-elevenlabs.md).
+
 - **Choosing a voice** uses the existing places with a provider prefix:
   - character: `voices = { "en": "eleven:<voice_id>" }`
   - episode: `voices: { narrator: eleven:<voice_id> }`

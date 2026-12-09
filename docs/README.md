@@ -323,7 +323,7 @@ Each line takes the most specific audio it has: recorded take → generated voic
 network at render) → Kokoro/Piper → tone. Voice catalog and cast: [`voices.md`](voices.md). Personal/client audio lives in a private media folder.
 - [x] **Kokoro voices** (local, Apache-2.0): `kokoro:<voice>`, one server process per render,
       cached per line like Piper; `tools/kokoro_tts.py` installs, lists and auditions voices
-- [ ] **ElevenLabs TTS**: `eleven:<voice_id>`, fetch-to-cache, cost estimate, `(emote)` delivery
+- [ ] **ElevenLabs TTS** (plan: [`plan-elevenlabs.md`](plan-elevenlabs.md)): `eleven:<voice_id>`, fetch-to-cache, cost estimate, `(emote)` delivery
 - [ ] **Sources + takes + own sounds**: line ids, take import/stale check, sfx/music/ambience files
 - [ ] **Recording workflow**: voice-actor sheet, mic recording tool, Studio Record button
 - [ ] **Speech-to-speech + designed voices**; consent required for cloned voices
@@ -533,3 +533,8 @@ See [`timeline-spec.md`](timeline-spec.md) for the script grammar and beat→sec
   caches each line like Piper; mood pace maps to Kokoro's speed. The prep check names the missing
   provider/voice, credits list Kokoro as Apache-2.0 and `made_with` names the engines used.
   `tools/kokoro_tts.py install | --list | say` sets up `~/Apps/kokoro/` and auditions voices.
+- **2026-12-09** — **Planned ElevenLabs voices** (`plan-elevenlabs.md`, M13 step 2): `eleven:<alias>`
+  from a committed `voices/eleven.json` (voice id, model, settings, Kokoro fallback); an explicit
+  voice pass (`--voices` dry run, `--buy`) buys missing lines into a private cache with a budget
+  guard and ledger, renders stay offline; `(emote)` → audio tags, mood → settings; paid plan only,
+  clones need consent. ~$0.18 voices all 12 current episodes on `eleven_v4`.

@@ -39,7 +39,7 @@ voice's license and flag non-commercial ones.
 |---|---|---|---|---|---|---|---|
 | **Kokoro-82M** | ✅ built | natural, best local so far | free | yes | no (speed only) | Apache-2.0 (commercial OK) | `tools/kokoro_tts.py install` |
 | **Piper** | ✅ built | robotic but clear, tiny, fast | free | yes | pace + noise | per voice (§4) | binary in `~/Apps/piper/`, `tools/piper_voice.py <voice>` |
-| **ElevenLabs** | ⬜ planned (M13 step 2) | most realistic, many voices | paid per character | cache only (fetch before render) | yes (audio tags from `(emote)`) | paid plan for commercial use | `ELEVENLABS_API_KEY` |
+| **ElevenLabs** | ⬜ planned (M13 step 2, [`plan-elevenlabs.md`](plan-elevenlabs.md)) | most realistic, many voices | paid per character | cache only (fetch before render) | yes (audio tags from `(emote)`) | paid plan for commercial use | `ELEVENLABS_API_KEY` |
 | **Recorded takes** | ⬜ planned (M13 step 3) | real people | free | yes | the actor's | yours (consent for others) | `tools/takes.py` (planned) |
 | Speech-to-speech, designed and cloned voices | ⬜ planned (M13 step 5) | real performance, character voice | ElevenLabs | cache | yes | consent required for clones | — |
 
