@@ -9,8 +9,8 @@ script = ExtResource("2_data")
 id = "leo"
 display_name = "Leo"
 voices = {
-"en": "en_US-ryan-high",
-"es": "es_MX-claude-high"
+"en": "kokoro:am_puck",
+"es": "kokoro:em_alex"
 }
 voice_pitch = 1.15
 

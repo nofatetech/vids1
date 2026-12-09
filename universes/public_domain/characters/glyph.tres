@@ -10,7 +10,7 @@ display_name = "Glyph"
 look = "image"
 body_texture = ExtResource("2_tex")
 voices = {
-"en": "en_GB-alan-medium"
+"en": "kokoro:bm_lewis"
 }
 voice_pitch = 1.2
 bio = "An image-cutout sample — same base scene, texture instead of shapes (stand-in art: the project icon)."

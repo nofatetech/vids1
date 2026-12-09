@@ -6,7 +6,7 @@ set: loading_yard
 data: { order: order_1042.json, kpi: yard_kpi.json }
 vars: { site: "North Yard" }
 voiceover: narrator
-voices: { narrator: en_US-ljspeech-high, dispatcher: en_US-joe-medium, picker: en_US-norman-medium }
+voices: { narrator: kokoro:af_heart, dispatcher: kokoro:am_michael, picker: kokoro:am_eric }
 captions: roles
 cast: { narrator: sage, dispatcher: leo, picker: lucas }
 ---

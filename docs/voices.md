@@ -3,6 +3,9 @@
 Everything about who speaks how: the voice engines Vids1 has or plans, every voice you can
 pick today, and which character uses which. Updated 2026-12-09.
 
+Rule: use only voices that are fine for commercial use. Non-commercial ones stay listed
+(marked ❌) so it's clear which is which; don't cast them.
+
 - Plan for audio sources (takes, ElevenLabs, own sounds): [`plan-audio.md`](plan-audio.md) (M13)
 - Code: `domains/audio/tts.gd` (engines), `domains/director/director.gd` `_clip_for` (choice),
   `domains/credits/credits.gd` (licenses)
@@ -136,23 +139,27 @@ domain), `en_GB-alba-medium` (CC BY 4.0). Avoid `lessac` (research only) for cli
 
 ## 5. Characters and their voices
 
-Characters live in `universes/<universe>/characters/`. Current voices are all Piper; the
-suggested Kokoro voice is a starting point to audition, not applied yet.
+Characters live in `universes/<universe>/characters/`. Rule: **every voice a character or episode
+uses is fine for commercial use.** Non-commercial voices (§4) stay installed and listed so you
+know which is which, but nothing in the repo uses them; the credits flag one if it creeps in.
 
-| Character | Universe | Who | Voices now | ⚠️ | Suggested Kokoro | Episodes |
-|---|---|---|---|---|---|---|
-| `leo` | leo_lucas | Leo, co-lead | en `en_US-ryan-high`, es `es_MX-claude-high` | en is non-commercial | en `am_puck`, es `em_alex` | 10 (cookie, cow, taco_debate, promo_vids1, order_journey, …) |
-| `lucas` | leo_lucas | Lucas, co-lead | en `en_GB-alan-medium`, es `es_AR-daniela-high` | en license unclear; es is a female voice | en `bm_fable`, es `em_alex` or `ef_dora` | 10 (same as Leo) |
-| `sage` | public_domain | calm, data-driven | en `en_US-ryan-high` | non-commercial | `bm_george` | order_journey, pd_demo |
-| `glyph` | public_domain | image-cutout sample | en `en_GB-alan-medium` | license unclear | `bm_lewis` or `af_bella` | pd_demo |
-| `farmer` | public_domain | wants more land (blocky) | en `en_US-norman-medium` | | `am_michael` | blocky_demo |
-| `devil` | public_domain | smiling, generous offers (blocky) | en `en_US-joe-medium` | | `am_onyx` or `am_fenrir` | blocky_demo |
-| `kid` | public_domain | curious, red cap (blocky) | en `en_US-ljspeech-high` | | `af_sky` or `af_heart` | blocky_demo |
+| Character | Universe | Who | Voices | License | Episodes |
+|---|---|---|---|---|---|
+| `leo` | leo_lucas | Leo, co-lead | en `kokoro:am_puck`, es `kokoro:em_alex` | Apache-2.0 | 10 (cookie, cow, taco_debate, promo_vids1, order_journey, …) |
+| `lucas` | leo_lucas | Lucas, co-lead | en `kokoro:bm_fable`, es `es_MX-claude-high` (Piper) | Apache-2.0 | 10 (same as Leo) |
+| `sage` | public_domain | calm, data-driven | en `kokoro:bm_george` | Apache-2.0 | order_journey, pd_demo |
+| `glyph` | public_domain | image-cutout sample | en `kokoro:bm_lewis` | Apache-2.0 | pd_demo |
+| `farmer` | public_domain | wants more land (blocky) | en `kokoro:am_michael` | Apache-2.0 | blocky_demo |
+| `devil` | public_domain | smiling, generous offers (blocky) | en `kokoro:am_onyx` | Apache-2.0 | blocky_demo |
+| `kid` | public_domain | curious, red cap (blocky) | en `kokoro:af_sky` | Apache-2.0 | blocky_demo |
+
+Lucas speaks Spanish with Piper's `es_MX-claude-high` because Kokoro has one young male Spanish
+voice (`em_alex`), and Leo has it. Switched from Piper on 2026-12-09; before that Leo and Sage
+used `en_US-ryan-high` (non-commercial).
 
 Episode overrides: `order_journey` casts `narrator: sage`, `dispatcher: leo`, `picker: lucas`
-and sets `voices: { narrator: en_US-ljspeech-high, dispatcher: en_US-joe-medium, picker:
-en_US-norman-medium }` (all commercially safe Piper voices). Suggested Kokoro: narrator
-`af_heart`, dispatcher `am_michael`, picker `am_eric`.
+and sets `voices: { narrator: kokoro:af_heart, dispatcher: kokoro:am_michael, picker:
+kokoro:am_eric }`.
 
 ## 6. Casting a voice
 

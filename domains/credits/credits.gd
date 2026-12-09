@@ -28,6 +28,8 @@ const VOICE_LICENSES := {
 	"norman": "Public domain",
 	"john": "Public domain",
 	"alba": "CC BY 4.0",
+	"claude": "Apache-2.0",        # es_MX-claude-high
+	"daniela": "CC BY-SA 4.0",     # es_AR-daniela-high
 	"ryan": "CC BY-NC-SA 4.0",
 	"hfc_male": "CC BY-NC-SA 4.0",
 	"hfc_female": "CC BY-NC-SA 4.0",

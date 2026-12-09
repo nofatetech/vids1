@@ -13,7 +13,7 @@ hair_color = Color(0.85, 0.85, 0.88, 1)
 has_hair = true
 eye_color = Color(0.1, 0.1, 0.12, 1)
 voices = {
-"en": "en_US-ryan-high"
+"en": "kokoro:bm_george"
 }
 voice_pitch = 0.9
 bio = "A calm, data-driven sample character — proof a cast member can be pure .tres."
