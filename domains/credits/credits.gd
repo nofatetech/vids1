@@ -34,6 +34,9 @@ const VOICE_LICENSES := {
 	"lessac": "Blizzard 2013 (research only)",
 }
 
+## Kokoro-82M (hexgrad): weights and voice packs are Apache-2.0.
+const KOKORO_LICENSE := "Apache-2.0"
+
 var title := ""
 var episode := ""
 var language := ""
@@ -92,6 +95,8 @@ static func line_language(script: EpisodeScript, beat: Dictionary, data: Charact
 	return fallback_lang if fallback_lang != "" else "en"
 
 static func voice_license(model: String) -> String:
+	if Tts.is_kokoro(model):
+		return KOKORO_LICENSE
 	var parts := model.split("-")
 	var key := parts[1] if parts.size() >= 3 else model
 	if VOICE_LICENSES.has(key):
@@ -328,12 +333,23 @@ func card_lines() -> Array:
 	out.append(["foot", "Made with Vids1  ·  " + TOOL_URL.trim_prefix("https://")])
 	return out
 
+## Which TTS engines spoke this episode, e.g. "Kokoro TTS, Piper TTS".
+func _tts_engines() -> String:
+	var names := []
+	for c in cast:
+		for v in c.voices:
+			var n := "Kokoro TTS" if Tts.is_kokoro(str(v.model)) else "Piper TTS"
+			if not n in names:
+				names.append(n)
+	names.sort()
+	return ", ".join(names)
+
 func to_dict(chapters: Array = [], duration := 0.0) -> Dictionary:
 	var d := {
 		"schema": SCHEMA, "episode": episode, "title": title, "language": language, "stage": stage,
 		"set": set_id, "story": story, "credits": extras, "cast": cast, "sources": sources,
 		"sounds": sounds, "media": media, "commercial_use": commercial_ok(), "notices": notices,
-		"made_with": {"tool": "Vids1", "url": TOOL_URL, "engine": "Godot Engine", "voices": "Piper TTS"},
+		"made_with": {"tool": "Vids1", "url": TOOL_URL, "engine": "Godot Engine", "voices": _tts_engines()},
 		"script_sha256": script_sha256,
 	}
 	if duration > 0.0:

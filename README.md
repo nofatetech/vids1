@@ -25,9 +25,15 @@ lucas: Prove it.
 ## Setup
 
 1. [Godot 4.x](https://godotengine.org/) and `ffmpeg` on `PATH`.
-2. [Piper](https://github.com/rhasspy/piper/releases) at `~/Apps/piper/piper` and voices in
-   `~/Apps/piper/voices/` (`tools/piper_voice.py <voice>` installs one and prints its license).
-   Without Piper, lines play as tones.
+2. Voices (local, offline; either or both):
+   - **Kokoro** (natural, Apache-2.0): `tools/kokoro_tts.py install` puts a venv and the model
+     in `~/Apps/kokoro/` (needs `uv`; uses an NVIDIA GPU when there is one, else the CPU).
+     Voices are named `kokoro:<voice>` (`tools/kokoro_tts.py --list`,
+     `tools/kokoro_tts.py say am_puck "Hello"` to audition one).
+   - **Piper** (small, fast): [binary](https://github.com/rhasspy/piper/releases) at
+     `~/Apps/piper/piper`, voices in `~/Apps/piper/voices/` (`tools/piper_voice.py <voice>`
+     installs one and prints its license).
+   Without a voice, lines play as tones.
 3. Optional big set assets: `tools/fetch_assets.py sets/<set>` (checksummed; see each set's `assets.json`).
 
 ## Use
@@ -70,5 +76,5 @@ episodes and runs check, draft and render.
 
 Code: MIT (`LICENSE`). Bundled third-party assets are CC0 (Quaternius Universal Animation
 Library in `actors/ual/`, Poly Haven textures and skies); each folder has its `LICENSE.txt`.
-Kenney kits are CC0 and fetched, not committed. Piper voices carry their own licenses; some are
-non-commercial (`tools/piper_voice.py` prints each one).
+Kenney kits are CC0 and fetched, not committed. Kokoro voices are Apache-2.0. Piper voices carry
+their own licenses; some are non-commercial (`tools/piper_voice.py` prints each one).

@@ -82,12 +82,13 @@ func _check_cast(fallback_lang: String) -> void:
 			model = str(_script.voices[id])
 		var voice := "tone (no voice for '%s')" % lang
 		if model != "":
-			if not Tts.available():
-				voice = "%s (Piper missing: tone)" % model
-				warnings.append("Voice: Piper is not installed; %s speaks as a tone" % id)
+			var provider := "Kokoro" if Tts.is_kokoro(model) else "Piper"
+			if not Tts.provider_available(model):
+				voice = "%s (%s missing: tone)" % [model, provider]
+				warnings.append("Voice: %s is not installed; %s speaks as a tone (run %s)" % [provider, id, Tts.install_hint(model)])
 			elif not Tts.has_voice(model):
-				voice = "%s (model missing: tone)" % model
-				warnings.append("Voice: model '%s' for %s is missing: run tools/piper_voice.py %s" % [model, id, model])
+				voice = "%s (voice missing: tone)" % model
+				warnings.append("Voice: '%s' for %s is missing: %s" % [model, id, Tts.install_hint(model)])
 			else:
 				voice = model
 		else:

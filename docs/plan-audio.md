@@ -1,6 +1,6 @@
 # Plan — Audio sources: recorded takes, your own sounds, generated voices  [M13]
 
-Today every line is spoken by Piper (local, free, deterministic) or a placeholder tone, and
+Today every line is spoken by Kokoro or Piper (local, free, cached) or a placeholder tone, and
 `[sfx:]` / `[music:]` / `[ambience:]` play procedural placeholders from `AudioLibrary`. This plan
 adds three sources without changing the script model:
 
@@ -9,7 +9,8 @@ adds three sources without changing the script model:
 - **Generated voices from an API** (ElevenLabs first): many voice types, delivery from the
   script's `(emote)`, later speech-to-speech and designed voices.
 
-Status: planned, not built.
+Status: local Kokoro voices built (step 1 below); the rest planned. Order changed 2026-12-09:
+realistic voices first, Kokoro (free, local) before ElevenLabs (paid, cloud).
 
 ## Why it fits
 
@@ -24,7 +25,7 @@ Most specific first; a missing source falls back, so a render never breaks:
 
 1. **Recorded take** for this line (§2)
 2. **Generated voice** (§4), from the local cache only
-3. **Piper** voice (today's path)
+3. **Kokoro** (`kokoro:<voice>`) or **Piper** (no prefix) voice: local, built
 4. **Tone** placeholder
 
 `domains/audio/` gets a small `VoiceSource` step in `Director._clip_for()` that walks this list and
@@ -102,15 +103,20 @@ placeholder, so a typo doesn't ship a beep.
 
 ## 6. Build order
 
-1. **Sources + takes + own sounds** (offline, free): the `VoiceSource` order, line ids, take
-   lookup and import, sfx/music/ambience lookup, check warnings, call-sheet sources.
-   Done when: an episode mixes recorded, Piper and tone lines with correct timing and lip flap,
-   a custom `[sfx:]` file plays, and a renamed line flags its stale take.
+1. **Kokoro voices** ✅ (local, Apache-2.0, open weights): the `kokoro:` prefix in `Tts`, a
+   server process (`tools/kokoro_tts.py serve`) started on the first uncached line so the model
+   loads once per render, per-line cache, prep-check and credits support. On an RTX 3060: ~10 s
+   to load, then ~0.5 s per line; CPU works, several times slower.
+   Not yet: `(emote)` delivery (Kokoro has no style control; ElevenLabs or Chatterbox would).
 2. **ElevenLabs TTS**: provider prefix, fetch-to-cache, cost estimate, emote mapping, key handling.
    Done when: a final render uses cached ElevenLabs lines with no network access, and a second
    render costs nothing.
-3. **Recording workflow**: `takes.py record/sheet/import`, Studio **Record** button.
-4. **Speech-to-speech and designed voices**, consent field for clones.
+3. **Sources + takes + own sounds** (offline, free): the `VoiceSource` order, line ids, take
+   lookup and import, sfx/music/ambience lookup, check warnings, call-sheet sources.
+   Done when: an episode mixes recorded, Kokoro/Piper and tone lines with correct timing and lip
+   flap, a custom `[sfx:]` file plays, and a renamed line flags its stale take.
+4. **Recording workflow**: `takes.py record/sheet/import`, Studio **Record** button.
+5. **Speech-to-speech and designed voices**, consent field for clones.
 
 ## Open questions
 

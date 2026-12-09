@@ -1,30 +1,76 @@
-# Tts - local, offline text-to-speech via Piper. Deterministic (same text+voice -> same
-# audio), so renders stay reproducible. Outputs 16-bit mono PCM -> AudioStreamWAV, the same
-# format Tone/ClipAmplitude use, so the mouth-flap lip-syncs to real speech for free.
+# Tts - local, offline text-to-speech. Two providers, picked by the voice name:
+#   "kokoro:<voice>"  Kokoro (open weights, Apache-2.0): natural, the default for new characters
+#   "<piper model>"   Piper (no prefix): small and fast, as before
+# Each line is cached by provider + voice + delivery + text, so re-renders are free and
+# reproducible. Output is 16-bit mono PCM -> AudioStreamWAV, the same format Tone/ClipAmplitude
+# use, so the mouth-flap lip-syncs to real speech for free.
 #
 # Setup (not committed - large binaries live outside the repo):
-#   ~/Apps/piper/piper                      (binary, from rhasspy/piper releases)
-#   ~/Apps/piper/voices/<model>.onnx(.json) (voice models, from rhasspy/piper-voices)
-# Override the binary path with the VIDS_PIPER_BIN env var.
+#   Kokoro: tools/kokoro_tts.py install   -> ~/Apps/kokoro (venv + model; VIDS_KOKORO_DIR overrides)
+#   Piper:  ~/Apps/piper/piper (binary, rhasspy/piper releases), voices via tools/piper_voice.py
+#           (VIDS_PIPER_BIN overrides the binary path)
 class_name Tts
 extends RefCounted
 
 const DEFAULT_RATE := 22050
+const KOKORO := "kokoro:"
+const KOKORO_RATE := 24000
 const SENTENCE_SILENCE := 0.05   # s between sentences in one line (Piper's default 0.2 drags)
 const TAIL := 0.06               # s kept after the last audible sample (trailing silence trimmed)
 const SILENT := 300              # |sample| below this (16-bit) counts as silence
 
+## The Kokoro server: one process per run, started on the first uncached line (model loads once).
+static var _kokoro: Dictionary = {}
+static var _kokoro_voices: Array = []
+
+## Is any TTS installed? (Used for the "tts on/off" log line.)
 static func available() -> bool:
+	return piper_available() or kokoro_available()
+
+static func piper_available() -> bool:
 	return FileAccess.file_exists(_piper_bin())
 
-static func has_voice(model: String) -> bool:
-	return model != "" and FileAccess.file_exists(_model_path(model))
+static func kokoro_available() -> bool:
+	return FileAccess.file_exists(_kokoro_dir() + "/venv/bin/python") \
+		and FileAccess.file_exists(_kokoro_dir() + "/voices.txt")
 
-## Synthesize text in the given voice model. length_scale (>1 slower) and noise_scale
-## (expressiveness, Piper default 0.667) come from the active mood. Returns a 16-bit mono
-## AudioStreamWAV, or null if Piper/the voice is unavailable (caller falls back to Tone).
+static func is_kokoro(model: String) -> bool:
+	return model.begins_with(KOKORO)
+
+## Is this voice's provider installed?
+static func provider_available(model: String) -> bool:
+	return kokoro_available() if is_kokoro(model) else piper_available()
+
+static func has_voice(model: String) -> bool:
+	if model == "":
+		return false
+	if is_kokoro(model):
+		return kokoro_available() and model.trim_prefix(KOKORO) in kokoro_voices()
+	return FileAccess.file_exists(_model_path(model))
+
+## Kokoro voice names installed here (tools/kokoro_tts.py install writes the list).
+static func kokoro_voices() -> Array:
+	if _kokoro_voices.is_empty() and kokoro_available():
+		for v in FileAccess.get_file_as_string(_kokoro_dir() + "/voices.txt").split("\n", false):
+			_kokoro_voices.append(v.strip_edges())
+	return _kokoro_voices
+
+## The command that installs a missing voice (for the prep check).
+static func install_hint(model: String) -> String:
+	if is_kokoro(model):
+		return "tools/kokoro_tts.py install" if not kokoro_available() \
+			else "pick one of: tools/kokoro_tts.py --list"
+	return "tools/piper_voice.py " + model
+
+## Synthesize text in the given voice. length_scale (>1 slower) and noise_scale
+## (expressiveness, Piper default 0.667; Kokoro ignores it) come from the active mood. Returns a
+## 16-bit mono AudioStreamWAV, or null if the provider/voice is unavailable (caller falls back to Tone).
 static func synth(text: String, model: String, length_scale := 1.0, noise_scale := 0.667) -> AudioStreamWAV:
-	if not available() or not has_voice(model):
+	if not has_voice(model):
+		return null
+	if is_kokoro(model):
+		return _kokoro_synth(text, model.trim_prefix(KOKORO), length_scale)
+	if not piper_available():
 		return null
 	var rate := _model_rate(model)
 	var cache := _cache_path(text, model, length_scale, noise_scale)
@@ -46,6 +92,7 @@ static func _model_path(model: String) -> String:
 	return _piper_dir() + "/voices/" + model + ".onnx"
 
 ## The voice's MODEL_CARD (training-data license), saved beside the model by tools/piper_voice.py.
+## (Piper only; Kokoro's license is known: see Credits.voice_license.)
 static func model_card_path(model: String) -> String:
 	return _model_path(model) + ".MODEL_CARD"
 
@@ -56,7 +103,43 @@ static func _cache_dir() -> String:
 
 static func _cache_path(text: String, model: String, length_scale: float, noise_scale: float) -> String:
 	var key := "%s|%.3f|%.3f|%.3f|%s" % [model, length_scale, noise_scale, SENTENCE_SILENCE, text]
-	return "%s/%s_%s.raw" % [_cache_dir(), model, key.sha256_text().substr(0, 16)]
+	return "%s/%s_%s.raw" % [_cache_dir(), model.replace(":", "_"), key.sha256_text().substr(0, 16)]
+
+# --- Kokoro ---
+
+static func _kokoro_dir() -> String:
+	var env := OS.get_environment("VIDS_KOKORO_DIR")
+	return env if env != "" else OS.get_environment("HOME") + "/Apps/kokoro"
+
+static func _kokoro_synth(text: String, voice: String, length_scale: float) -> AudioStreamWAV:
+	var speed := 1.0 / maxf(length_scale, 0.1)
+	var cache := _cache_path(text, KOKORO + voice, length_scale, 0.0)
+	if not FileAccess.file_exists(cache):
+		var reply := _kokoro_request({"text": text, "voice": voice, "speed": speed, "out": cache})
+		if not reply.get("ok", false):
+			push_error("kokoro failed for '%s': %s" % [voice, reply.get("error", "no reply")])
+			return null
+	return _wav_from_raw(cache, KOKORO_RATE)
+
+## One request to the Kokoro server (started on first use). Blocks until the line is written:
+## fine, renders run on Movie Maker's fixed clock, so a slow line never shifts the timeline.
+static func _kokoro_request(req: Dictionary) -> Dictionary:
+	if _kokoro.is_empty() or not OS.is_process_running(int(_kokoro.pid)):
+		var tool := ProjectSettings.globalize_path("res://tools/kokoro_tts.py")
+		var py := _kokoro_dir() + "/venv/bin/python"
+		# ONNX logs go to a file: an undrained stderr pipe could fill up and stall the server.
+		var log_path := _cache_dir() + "/kokoro.log"
+		var cmd := "VIDS_KOKORO_LOG='%s' exec '%s' -I '%s' serve" % [log_path, py, tool]
+		_kokoro = OS.execute_with_pipe("bash", ["-c", cmd], true)
+		if _kokoro.is_empty():
+			return {"ok": false, "error": "could not start " + tool}
+		Log.info("Kokoro voice server started (first line loads the model)", "Tts")
+	var io: FileAccess = _kokoro.stdio
+	io.store_line(JSON.stringify(req))
+	io.flush()
+	var line := io.get_line()
+	var data: Variant = JSON.parse_string(line)
+	return data if data is Dictionary else {"ok": false, "error": "bad reply: " + line}
 
 static func _model_rate(model: String) -> int:
 	var jpath := _model_path(model) + ".json"

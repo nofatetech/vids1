@@ -50,7 +50,7 @@ vids1/
     character/           character.gd (contract) + mouth.gd + character_data.gd (bible)
       cast_registry.gd   id → cast scene (dynamic: scans universes/)
       character.tscn     TEMPLATE to duplicate for new characters
-    audio/               tts (Piper), tone, clip_amplitude, audio_library (sfx/music)
+    audio/               tts (Kokoro, Piper), tone, clip_amplitude, audio_library (sfx/music)
     show/                Show / Season / EpisodeRef resources
     universe/            Universe resource
     mood/                Mood resource + MoodLibrary (presets)
@@ -320,9 +320,11 @@ Crew roles as layers (writer, casting, sets, blocking, coverage, editing, prep c
 
 ### M13 — Audio sources: recorded takes, own sounds, generated voices  ⬜  (plan: [`plan-audio.md`](plan-audio.md))
 Each line takes the most specific audio it has: recorded take → generated voice (cached, no
-network at render) → Piper → tone. Personal/client audio lives in a private media folder.
-- [ ] **Sources + takes + own sounds**: line ids, take import/stale check, sfx/music/ambience files
+network at render) → Kokoro/Piper → tone. Personal/client audio lives in a private media folder.
+- [x] **Kokoro voices** (local, Apache-2.0): `kokoro:<voice>`, one server process per render,
+      cached per line like Piper; `tools/kokoro_tts.py` installs, lists and auditions voices
 - [ ] **ElevenLabs TTS**: `eleven:<voice_id>`, fetch-to-cache, cost estimate, `(emote)` delivery
+- [ ] **Sources + takes + own sounds**: line ids, take import/stale check, sfx/music/ambience files
 - [ ] **Recording workflow**: voice-actor sheet, mic recording tool, Studio Record button
 - [ ] **Speech-to-speech + designed voices**; consent required for cloned voices
 
@@ -524,3 +526,10 @@ storylets/quality-based, character supernodes). Maps cleanly onto us:
 - Preview and Final share one Director; only the timing/audio source differs.
 
 See [`timeline-spec.md`](timeline-spec.md) for the script grammar and beat→seconds resolution.
+- **2026-12-09** — **M13 slice 1: Kokoro voices.** Realistic voices first (ElevenLabs next).
+  `kokoro:<voice>` in a character's `voices` or an episode's `voices:` speaks with Kokoro-82M
+  (open weights, Apache-2.0) instead of Piper. `Tts` starts `tools/kokoro_tts.py serve` on the
+  first uncached line (one model load per render; ~0.5 s a line on an RTX 3060, CPU works) and
+  caches each line like Piper; mood pace maps to Kokoro's speed. The prep check names the missing
+  provider/voice, credits list Kokoro as Apache-2.0 and `made_with` names the engines used.
+  `tools/kokoro_tts.py install | --list | say` sets up `~/Apps/kokoro/` and auditions voices.

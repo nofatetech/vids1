@@ -57,7 +57,8 @@ extends Resource
 ## Character's main language ("" = inherit from episode/show). Overrides episode default,
 ## is itself overridden by a per-line @lang. See docs/plan-studio-panel.md.
 @export var language: String = ""
-## Maps language code -> Piper voice model name, e.g. {"es": "es_MX-claude-high"}.
+## Maps language code -> voice, e.g. {"en": "kokoro:af_heart", "es": "es_MX-claude-high"}.
+## "kokoro:<voice>" = Kokoro (tools/kokoro_tts.py --list); no prefix = a Piper model.
 ## Having >1 entry is what makes a character multilingual. Empty -> placeholder tone.
 @export var voices: Dictionary = {}
 ## Placeholder-tone pitch multiplier, used only when no real voice is available for a line.
