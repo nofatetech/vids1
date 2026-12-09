@@ -14,6 +14,7 @@ Rule: use only voices that are fine for commercial use. Non-commercial ones stay
 
 For each spoken line, most specific first:
 
+0. The line's own `{voice: …}` override (§8).
 1. The episode's `voices:` frontmatter, by role alias, then by cast id:
    `voices: { narrator: kokoro:bm_george, picker: en_US-norman-medium }`
 2. The character's `voices` for the line's language (`CharacterData.voices`, e.g.
@@ -21,13 +22,14 @@ For each spoken line, most specific first:
    the line, then the character's `language`, the episode's `language:`, `--lang`, then `en`.
 3. A placeholder tone (pitch from `voice_pitch`) if none resolves or the voice isn't installed.
 
-The voice name says the engine: `kokoro:<voice>` is Kokoro, a bare name is a Piper model.
-`eleven:<voice_id>` is reserved for ElevenLabs (planned).
+The voice name says the engine: `kokoro:<voice>` is Kokoro, a bare name is a Piper model,
+`@name` is a **voice recipe** from `voices/recipes.json` (a base voice plus blend, pitch, effects:
+§8). `eleven:<voice_id>` is reserved for ElevenLabs (planned).
 
-Delivery: the scene's **mood** sets pace (Kokoro speed, Piper `length_scale`) and, for Piper only,
-expressiveness (`noise_scale`). The episode's `voice_speed:` scales pace on top. `(emote)` in a
-line (`(whisper)`, `(angry)`) is parsed but has no effect on the voice yet (needs ElevenLabs or a
-local model with style control, §2).
+Delivery: the scene's **mood** sets pace (Kokoro speed, Piper `length_scale`) and, for Piper,
+expressiveness (`noise_scale`). The episode's `voice_speed:` scales pace on top. Then **local
+acting** (§8): the recipe, the line's `(emote)` and its `{overrides}` set speed, pitch, gain,
+expressiveness and effects.
 
 `./render.sh <episode> --check` prints the call sheet: each role's voice, and a warning with the
 fix when an engine or voice is missing. Credits (`output/<episode>.credits.json`) list every
@@ -172,13 +174,13 @@ Tested 2026-12-09 (samples were made in `~/Downloads/vids1-voices/knobs/`, not i
 |---|---|---|---|
 | `speed` | 0.5–2.0 | pace (0.8 = +20 % length, 1.3 = −24 %); pitch stays | ✅ mood pace × `voice_speed:` |
 | voice | 41 voices | timbre, accent, gender | ✅ |
-| **voice blend** | any mix | the voice is a style vector: `0.7·am_puck + 0.3·bm_george` is a new, stable in-between voice (new characters without new models) | ❌ |
-| style gain | ~0.7–1.6 | push a voice away from an average voice: >1 more of its character, <1 flatter. Experimental, artifacts past ~1.6 | ❌ |
+| **voice blend** | any mix | the voice is a style vector: `0.7·am_puck + 0.3·bm_george` is a new, stable in-between voice (new characters without new models) | ✅ recipe `blend` |
+| style gain | ~0.7–1.6 | push a voice away from an average voice: >1 more of its character, <1 flatter. Experimental, artifacts past ~1.6 | ✅ recipe/emote `style_gain` |
 | punctuation | text | `!`, `?`, `…`, `—`, commas change rhythm and some intonation; `…` and `—` add pauses. Questions barely rise. | ✅ (whatever the script says) |
-| phonemes | IPA text | exact pronunciation and stress (names, brands, Spanish words in English lines) | ❌ |
+| phonemes | IPA text | exact pronunciation and stress (names, brands, Spanish words in English lines) | ❌ (respellings instead: §8) |
 | language | per voice | `en-us`, `en-gb`, `es`, `fr-fr`, `it`, `pt-br`, `hi` phonemizer | ✅ from the voice's letter |
 
-No emotion, pitch or whisper control: Kokoro reads "neutral-expressive". Same input → same audio
+No emotion, pitch or whisper control in the model: Kokoro reads "neutral-expressive"; local acting (§8) adds them around it. Same input → same audio
 (we cache anyway).
 
 ### Piper
@@ -186,12 +188,12 @@ No emotion, pitch or whisper control: Kokoro reads "neutral-expressive". Same in
 | Knob | Range | What it does | Used |
 |---|---|---|---|
 | `length_scale` | ~0.5–2 | pace (>1 slower) | ✅ mood pace × `voice_speed:` |
-| `noise_scale` | 0–1 (0.667) | expressiveness / variation in tone; low = flat, high = lively, unstable | ✅ mood |
+| `noise_scale` | 0–1 (0.667) | expressiveness / variation in tone; low = flat, high = lively, unstable | ✅ mood × `style_gain` |
 | `noise_w` | 0–1 (0.8) | rhythm variation between sounds | ❌ |
 | `sentence_silence` | seconds | pause between sentences | ✅ fixed 0.05 s |
 | speaker | multi-speaker models | e.g. `en_US-libritts-high` has hundreds of speakers in one model (check each license) | ❌ |
 
-### Any engine: after synthesis (ffmpeg, all installed here)
+### Any engine: after synthesis (ffmpeg, all installed here; built as `fx`, §8)
 
 | Effect | How | Good for |
 |---|---|---|
@@ -205,21 +207,8 @@ No emotion, pitch or whisper control: Kokoro reads "neutral-expressive". Same in
 
 Lip flap and timing follow the processed clip, so effects need no other change.
 
-### Ideas: local acting (not built)
-
-What it would take to make `(emote)` do something without ElevenLabs:
-
-- **Emote presets**: `(whisper)` → quieter + whisper-ish filter; `(shout)` → speed 1.1, `!`, +4 dB;
-  `(sad)` → speed 0.85, pitch 0.97, style gain 0.8; `(excited)` → speed 1.15, pitch 1.03, style
-  gain 1.2; `(scared)` → speed 1.1 + tremolo; `(thinking)` → `…` pauses. A table in one place, so
-  the same script plays on Kokoro, Piper and later ElevenLabs (which maps emotes to audio tags).
-- **Character voice = recipe**, not just a name: `kokoro:am_puck` plus a blend, pitch and effects,
-  e.g. a kid Leo: `am_puck` pitch 1.3, formant shifted. Needs a small syntax or a voices file
-  (ElevenLabs plans `voices/eleven.json` aliases; local voices can share that format).
-- **Pronunciation dictionary**: word → phonemes for names and brands, applied before Kokoro.
-- **Per-line overrides**: `{speed: 0.9}`, `{pitch: 1.1}` on a line for fine timing.
-- **Chatterbox** (MIT, local, GPU) has a real emotion-intensity control; worth a test before
-  paying for every emotional line.
+Next for local emotion: **Chatterbox** (MIT, local, GPU) has a real emotion-intensity control;
+worth a test before paying for every emotional line.
 
 ## 7. Casting a voice
 
@@ -230,5 +219,88 @@ What it would take to make `(emote)` do something without ElevenLabs:
    `voices: { leo: kokoro:am_puck }` in the episode frontmatter, then
    `./render.sh <episode> --tier previs`.
 3. Keep it: set the character's `voices` (`{ "en": "kokoro:am_puck" }`) in its `.tres`/`.tscn`.
+   For a voice with pitch, blend or effects, add a recipe (§8) and use `{ "en": "@kid_boy" }`.
 4. Check: `./render.sh <episode> --check` shows the voice per role; the credits flag any
    non-commercial voice before client work.
+
+## 8. Local acting: recipes, emotes, overrides, pronunciation
+
+Built 2026-12-09. Everything is data in `voices/` (no code to tune it); code in
+`domains/audio/acting.gd` (resolves) and `domains/audio/voice_fx.gd` (ffmpeg). Works on Kokoro and
+Piper; ElevenLabs will reuse the same files ([`plan-elevenlabs.md`](plan-elevenlabs.md)).
+
+A line's sound = **recipe** (who) × **emote** (how) × **overrides** (this line), on top of the
+scene mood: speeds and pitches multiply, gains add, effects add up.
+
+### Recipes (`voices/recipes.json`, used as `@name`)
+
+| Field | Example | Meaning |
+|---|---|---|
+| `voice` | `"kokoro:am_puck"` | base voice (required) |
+| `blend` | `{ "bm_george": 0.3 }` | Kokoro only: mix in other voices (base keeps 1 − the rest) |
+| `style_gain` | `1.2` | more (>1) or less (<1) of the voice's character; Piper: expressiveness |
+| `speed` | `1.05` | pace on top of mood (Kokoro clamps the total to 0.5–2.0) |
+| `pitch` | `1.3` | 1 = unchanged; speed is kept |
+| `formant` | `"shifted"` | `preserved` (default: same person, higher/lower) or `shifted` (a smaller/bigger person: kids, giants) |
+| `gain_db` | `-3` | louder/quieter (a limiter stops clipping) |
+| `fx` | `["radio"]` | effects, in order (below) |
+
+Ready-made: `kid_boy`, `kid_girl`, `old_man`, `old_woman`, `giant`, `villain`, `narrator_warm`,
+`narrator_deep`, `dispatcher` (radio), `on_the_phone`, `robot`. Use one for a character
+(`voices = { "en": "@kid_boy" }`), an episode role (`voices: { narrator: "@narrator_warm" }`; quote
+it in the frontmatter) or one line (`{voice: @robot}`). Credits use the base voice's license.
+
+### Emotes (`voices/emotes.json`)
+
+`leo: (whisper) Prove it.` The emote picks a preset by name or alias (English and Spanish):
+
+| Emote | Aliases (some) | Does |
+|---|---|---|
+| whisper | susurrando, en voz baja | slower, −7 dB, whisper filter |
+| mutter | murmurando | −6 dB, muffled |
+| shout | yelling, gritando | faster, higher, +4 dB, more character, ends with `!` |
+| angry | furious, enojado | faster, lower, +2 dB, more character, `!` |
+| annoyed | molesto | a bit slower and lower |
+| excited | happy, animado, feliz | faster, higher, more character |
+| surprised | shocked, sorprendido | faster, higher, `!` |
+| impressed, curious, proud, sarcastic | | small pace/pitch/character changes |
+| laughing | riéndose | faster, higher, light tremble |
+| sad | crying, triste | slower, lower, quieter, flatter |
+| scared | nervous, asustado | faster, tremble |
+| tired | cansado | much slower, lower, quieter |
+| calm, thinking | tranquilo, pensando | slower, flatter |
+| robotic, on the phone, on the radio, echo | | the effect only |
+
+`end` swaps the line's final punctuation for the speech only (captions keep the script).
+Gestures (`(wave)`, `(nods)`, `(saluda)`… the `_gestures` list) don't change the voice. Any other
+emote is spoken neutral and the prep check lists it: add it to the file if it's a voice.
+
+### Per-line overrides
+
+Anywhere on a dialogue line, removed from captions:
+
+```
+lucas: (on the phone) Mom? Leo is crying again. {speed: 1.1}
+leo: Wait, there's another jar! {voice: @kid_boy, pitch: 1.05}
+lucas: Bye now. {fx: echo+tremble_light, gain: -2}
+```
+
+Keys: `speed`, `pitch` (multiply), `gain` (dB, adds), `style` (style gain), `fx` (`a+b`),
+`voice` (any voice or recipe), `end` (punctuation). Unknown keys and effects show in the prep
+check.
+
+### Effects (`fx`)
+
+`phone`, `radio`, `whisper`, `muffled`, `echo`, `hall`, `robot`, `tremble`, `tremble_light`
+(ffmpeg filter chains in `domains/audio/voice_fx.gd`; add one there). Pitch uses ffmpeg's
+`rubberband`. Without ffmpeg, lines play dry and the check warns.
+
+### Pronunciation (`voices/pronounce.json`)
+
+Word → how to say it, whole words, case-insensitive: `"Vids1": "Vids one"`. Under `all` for
+every language or a language code (`en`, `es`). Captions keep the script's spelling.
+
+### Caching
+
+Each step is cached: the voice clip (by voice, blend, style, pace, text) and the processed clip
+(by clip + effect chain). Re-renders are instant; changing one line's emote redoes that line.

@@ -158,7 +158,7 @@ set +e
 check_out=$("$godot_bin" --headless --path . res://scenes/main.tscn -- "${check_args[@]}" 2>&1)
 check_code=$?
 set -e
-grep -E "^(── Call sheet|Title:|Data:|Cast:|Marks|Setups:|Shots called|Lines:|Credits:|WARN  |ERROR |Prep check:)|SCRIPT ERROR" <<<"$check_out" || true
+grep -E "^(── Call sheet|Title:|Data:|Cast:|Acting:|Marks|Setups:|Shots called|Lines:|Credits:|WARN  |ERROR |Prep check:)|SCRIPT ERROR" <<<"$check_out" || true
 grep -q "^Prep check:" <<<"$check_out" || { echo "render.sh: the prep check did not finish (see above)"; check_code=1; }
 if [[ -n "$check_only" ]]; then exit "$check_code"; fi
 if [[ $check_code -ne 0 && -z "$no_check" ]]; then

@@ -33,6 +33,7 @@ func run(script: EpisodeScript, stage: String, set_id: String, language: String,
 	for d in script.data_summary:
 		sheet.append("Data: " + str(d))
 	_check_cast(language)
+	_check_acting()
 	if stage == "3d":
 		if _load_set(set_id):
 			_check_3d()   # (a set that can't load would only add follow-on errors)
@@ -82,15 +83,7 @@ func _check_cast(fallback_lang: String) -> void:
 			model = str(_script.voices[id])
 		var voice := "tone (no voice for '%s')" % lang
 		if model != "":
-			var provider := "Kokoro" if Tts.is_kokoro(model) else "Piper"
-			if not Tts.provider_available(model):
-				voice = "%s (%s missing: tone)" % [model, provider]
-				warnings.append("Voice: %s is not installed; %s speaks as a tone (run %s)" % [provider, id, Tts.install_hint(model)])
-			elif not Tts.has_voice(model):
-				voice = "%s (voice missing: tone)" % model
-				warnings.append("Voice: '%s' for %s is missing: %s" % [model, id, Tts.install_hint(model)])
-			else:
-				voice = model
+			voice = _voice_status(model, id)
 		else:
 			warnings.append("Voice: %s has no voice for language '%s' (a tone stands in)" % [id, lang])
 		sheet.append("Cast: %-10s %-14s %2d line%s  voice %s" % [_aliases_of(id), "(" + data.display_name + ")",
@@ -99,6 +92,68 @@ func _check_cast(fallback_lang: String) -> void:
 			warnings.append("Look: %s has an unknown accessory '%s' (known: %s)" % [id, n, ", ".join(BlockyBody.KIT.keys())])
 		if c:
 			c.free()
+
+## Check one voice name (plain or @recipe) and return how the call sheet shows it.
+func _voice_status(model: String, who: String) -> String:
+	var shown := model
+	var base := model
+	if model.begins_with(Acting.RECIPE):
+		if not Acting.has_recipe(model):
+			errors.append("Voice: recipe '%s' for %s isn't in voices/recipes.json (known: %s)" % [model, who, ", ".join(Acting.recipe_names())])
+			return "%s (unknown recipe)" % model
+		base = Acting.base_voice(model)
+		shown = "%s (%s)" % [model, base]
+		for prob in Acting.problems(Acting.recipe(model)):
+			errors.append("Voice: recipe %s: %s" % [model, prob])
+	var provider := "Kokoro" if Tts.is_kokoro(base) else "Piper"
+	if not Tts.provider_available(base):
+		warnings.append("Voice: %s is not installed; %s speaks as a tone (run %s)" % [provider, who, Tts.install_hint(base)])
+		return "%s (%s missing: tone)" % [shown, provider]
+	if not Tts.has_voice(base):
+		warnings.append("Voice: '%s' for %s is missing: %s" % [base, who, Tts.install_hint(base)])
+		return "%s (voice missing: tone)" % shown
+	return shown
+
+## Acting: every line's (emote), {overrides} and effects (docs/voices.md §6).
+func _check_acting() -> void:
+	var unknown := {}   # emote -> lines
+	var acted := 0
+	var needs_fx := false
+	for b in _script.beats:
+		if b.get("type") != "say":
+			continue
+		var emote := str(b.get("emote", ""))
+		var acting: Dictionary = b.get("acting", {})
+		if emote != "" and not Acting.is_known_emote(emote):
+			unknown[emote] = int(unknown.get(emote, 0)) + 1
+		elif emote != "" or not acting.is_empty():
+			acted += 1
+		for k in acting:
+			if not k in ScriptParser.ACTING_KEYS:
+				warnings.append("Acting: unknown key '%s' on \"%s\" (known: %s)" % [k, str(b.text).left(40), ", ".join(ScriptParser.ACTING_KEYS)])
+		if acting.has("voice"):
+			_voice_status(str(acting.voice), "a line of " + str(b.speaker))
+		var p := Acting.perform("", emote, acting)
+		for prob in Acting.problems(p):
+			errors.append("Acting: \"%s\": %s" % [str(b.text).left(40), prob])
+		if VoiceFx.needed(p) or (acting.has("voice") and VoiceFx.needed(Acting.recipe(str(acting.voice)))):
+			needs_fx = true
+	for model in _used_recipes():
+		if VoiceFx.needed(Acting.recipe(model)):
+			needs_fx = true
+	if acted > 0:
+		sheet.append("Acting: %d line%s with emotes or overrides" % [acted, "" if acted == 1 else "s"])
+	for e in unknown:
+		warnings.append("Acting: no preset for (%s) (%d line%s): spoken neutral; add it to voices/emotes.json if it's a voice" % [e, unknown[e], "" if unknown[e] == 1 else "s"])
+	if needs_fx and not VoiceFx.available():
+		warnings.append("Acting: ffmpeg isn't on PATH: pitch, gain and voice effects are skipped")
+
+func _used_recipes() -> Array:
+	var out := []
+	for v in _script.voices.values():
+		if str(v).begins_with(Acting.RECIPE):
+			out.append(str(v))
+	return out
 
 func _aliases_of(id: String) -> String:
 	var out := []

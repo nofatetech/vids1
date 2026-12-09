@@ -1,0 +1,14 @@
+{
+  "_doc": "Voice recipes: a base voice plus blend, pace, pitch and effects. Use as `@name` wherever a voice goes (character voices, episode voices:, a line's {voice: @name}). Fields (all optional but voice): blend {voice: weight} mixes Kokoro voices (weights of the base = 1 - sum); style_gain >1 = more character, <1 flatter (Kokoro; Piper: expressiveness); speed (1 = engine pace); pitch (1 = none) with formant 'preserved' (same person, higher/lower) or 'shifted' (smaller/bigger person: kids, giants); gain_db; fx [names from docs/voices.md]. See docs/voices.md section 6.",
+  "kid_boy":        { "voice": "kokoro:am_puck",    "pitch": 1.3,  "formant": "shifted", "speed": 1.05, "notes": "young boy from an adult voice" },
+  "kid_girl":       { "voice": "kokoro:af_sky",     "pitch": 1.22, "formant": "shifted", "speed": 1.05, "notes": "young girl from an adult voice" },
+  "old_man":        { "voice": "kokoro:bm_george",  "pitch": 0.94, "speed": 0.9, "style_gain": 0.9 },
+  "old_woman":      { "voice": "kokoro:bf_emma",    "pitch": 0.95, "speed": 0.9, "fx": ["tremble_light"] },
+  "giant":          { "voice": "kokoro:am_onyx",    "pitch": 0.78, "formant": "shifted", "speed": 0.9, "fx": ["hall"] },
+  "villain":        { "voice": "kokoro:am_onyx",    "pitch": 0.9,  "style_gain": 1.2, "fx": ["echo"] },
+  "narrator_warm":  { "voice": "kokoro:af_heart",   "blend": { "af_bella": 0.3 }, "speed": 0.95 },
+  "narrator_deep":  { "voice": "kokoro:am_michael", "blend": { "bm_george": 0.35 }, "pitch": 0.96, "speed": 0.95 },
+  "dispatcher":     { "voice": "kokoro:am_michael", "fx": ["radio"] },
+  "on_the_phone":   { "voice": "kokoro:af_nicole",  "fx": ["phone"] },
+  "robot":          { "voice": "kokoro:am_echo",    "speed": 0.95, "fx": ["robot"] }
+}

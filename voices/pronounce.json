@@ -1,0 +1,10 @@
+{
+  "_doc": "How to say words the voices get wrong: word -> spelling to speak (captions keep the script's spelling). Whole words, case-insensitive. Per language under its code; 'all' applies to every language.",
+  "all": {
+    "Vids1": "Vids one",
+    "NoFate": "No Fate",
+    "NoFateOS": "No Fate O S"
+  },
+  "en": {},
+  "es": {}
+}

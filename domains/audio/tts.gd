@@ -66,18 +66,27 @@ static func install_hint(model: String) -> String:
 ## (expressiveness, Piper default 0.667; Kokoro ignores it) come from the active mood. Returns a
 ## 16-bit mono AudioStreamWAV, or null if the provider/voice is unavailable (caller falls back to Tone).
 static func synth(text: String, model: String, length_scale := 1.0, noise_scale := 0.667) -> AudioStreamWAV:
+	var raw := synth_raw(text, model, length_scale, noise_scale)
+	return wav_from_raw(raw.path, raw.rate) if not raw.is_empty() else null
+
+## Like synth, but returns the cached raw clip {path, rate} (or {}), so VoiceFx can process it.
+## style: {blend: {voice: weight}, style_gain: float} from a recipe/emote (Acting). Kokoro mixes
+## voices and scales the style vector; Piper has no blend and reads style_gain as expressiveness.
+static func synth_raw(text: String, model: String, length_scale := 1.0, noise_scale := 0.667, style := {}) -> Dictionary:
 	if not has_voice(model):
-		return null
+		return {}
+	var gain := float(style.get("style_gain", 1.0))
 	if is_kokoro(model):
-		return _kokoro_synth(text, model.trim_prefix(KOKORO), length_scale)
+		var path := _kokoro_synth(text, model.trim_prefix(KOKORO), length_scale, style.get("blend", {}), gain)
+		return {"path": path, "rate": KOKORO_RATE} if path != "" else {}
 	if not piper_available():
-		return null
-	var rate := _model_rate(model)
-	var cache := _cache_path(text, model, length_scale, noise_scale)
+		return {}
+	var noise := clampf(noise_scale * gain, 0.0, 1.2)
+	var cache := _cache_path(text, model, length_scale, noise)
 	if not FileAccess.file_exists(cache):
-		if not _run(text, model, cache, length_scale, noise_scale):
-			return null
-	return _wav_from_raw(cache, rate)
+		if not _run(text, model, cache, length_scale, noise):
+			return {}
+	return {"path": cache, "rate": _model_rate(model)}
 
 # --- internals ---
 
@@ -103,7 +112,8 @@ static func _cache_dir() -> String:
 
 static func _cache_path(text: String, model: String, length_scale: float, noise_scale: float) -> String:
 	var key := "%s|%.3f|%.3f|%.3f|%s" % [model, length_scale, noise_scale, SENTENCE_SILENCE, text]
-	return "%s/%s_%s.raw" % [_cache_dir(), model.replace(":", "_"), key.sha256_text().substr(0, 16)]
+	var name := model.split("|")[0].replace(":", "_")   # readable prefix; the hash covers the rest
+	return "%s/%s_%s.raw" % [_cache_dir(), name, key.sha256_text().substr(0, 16)]
 
 # --- Kokoro ---
 
@@ -111,15 +121,25 @@ static func _kokoro_dir() -> String:
 	var env := OS.get_environment("VIDS_KOKORO_DIR")
 	return env if env != "" else OS.get_environment("HOME") + "/Apps/kokoro"
 
-static func _kokoro_synth(text: String, voice: String, length_scale: float) -> AudioStreamWAV:
-	var speed := 1.0 / maxf(length_scale, 0.1)
-	var cache := _cache_path(text, KOKORO + voice, length_scale, 0.0)
+## Kokoro's speed range is 0.5-2.0; slower/faster than that is clamped.
+static func _kokoro_synth(text: String, voice: String, length_scale: float, blend: Dictionary, style_gain: float) -> String:
+	var speed := clampf(1.0 / maxf(length_scale, 0.1), 0.5, 2.0)
+	var req := {"text": text, "voice": voice, "speed": speed}
+	var tag := KOKORO + voice
+	if not blend.is_empty():
+		req["blend"] = blend
+		tag += "|" + JSON.stringify(blend, "", true)
+	if absf(style_gain - 1.0) > 0.001:
+		req["style_gain"] = style_gain
+		tag += "|g%.3f" % style_gain
+	var cache := _cache_path(text, tag, length_scale, 0.0)
 	if not FileAccess.file_exists(cache):
-		var reply := _kokoro_request({"text": text, "voice": voice, "speed": speed, "out": cache})
+		req["out"] = cache
+		var reply := _kokoro_request(req)
 		if not reply.get("ok", false):
 			push_error("kokoro failed for '%s': %s" % [voice, reply.get("error", "no reply")])
-			return null
-	return _wav_from_raw(cache, KOKORO_RATE)
+			return ""
+	return cache
 
 ## One request to the Kokoro server (started on first use). Blocks until the line is written:
 ## fine, renders run on Movie Maker's fixed clock, so a slow line never shifts the timeline.
@@ -166,7 +186,7 @@ static func _run(text: String, model: String, out_raw: String, length_scale: flo
 		return false
 	return FileAccess.file_exists(out_raw)
 
-static func _wav_from_raw(path: String, rate: int) -> AudioStreamWAV:
+static func wav_from_raw(path: String, rate: int) -> AudioStreamWAV:
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
 	wav.mix_rate = rate

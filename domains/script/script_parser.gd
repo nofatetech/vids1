@@ -139,6 +139,8 @@ static func _dialogue_beat(line: String, colon: int, ep: EpisodeScript) -> Dicti
 	# inline directives on a dialogue line fire at the line's start (Point/Span).
 	var stripped := _strip_directives(rest)
 	rest = stripped.text
+	var acting := _strip_acting(rest)                  # optional {speed: 0.9, pitch: 1.1, …}
+	rest = acting.text
 	var emote := ""
 	if rest.begins_with("("):                          # optional (emote) prefix
 		var close := rest.find(")")
@@ -148,8 +150,29 @@ static func _dialogue_beat(line: String, colon: int, ep: EpisodeScript) -> Dicti
 	return {
 		"type": "say", "speaker": ep.resolve(alias), "role": alias,
 		"text": rest, "emote": emote, "lang": lang,
-		"directives": stripped.events,
+		"directives": stripped.events, "acting": acting.values,
 	}
+
+## Per-line voice overrides: "{speed: 0.9, pitch: 1.1, gain: -3, fx: phone+echo, style: 1.2,
+## voice: @kid_boy, end: !}" anywhere on a dialogue line (docs/voices.md §6). Removed from the
+## spoken/captioned text; keys are checked by the prep check.
+const ACTING_KEYS := ["speed", "pitch", "gain", "fx", "style", "voice", "end"]
+
+static func _strip_acting(text: String) -> Dictionary:
+	var values := {}
+	var out := text
+	var a := out.find("{")
+	while a != -1:
+		var b := out.find("}", a)
+		if b == -1:
+			break
+		for pair in out.substr(a + 1, b - a - 1).split(",", false):
+			var kv := pair.split(":", true, 1)
+			if kv.size() == 2:
+				values[kv[0].strip_edges().to_lower()] = kv[1].strip_edges()
+		out = (out.substr(0, a) + out.substr(b + 1)).strip_edges()
+		a = out.find("{")
+	return {"text": out.replace("  ", " "), "values": values}
 
 # Pull every [verb: args] out of text, returning the cleaned text plus normalized events.
 static func _strip_directives(text: String) -> Dictionary:

@@ -151,11 +151,17 @@ func _clip_for(c: Node, beat: Dictionary) -> Dictionary:
 	var model: String = _voice_override(beat)
 	if model == "":
 		model = c.data.voice_for(lang)
-	if model != "":
-		var wav := Tts.synth(beat.text, model, _voice_length / _speed(), _voice_noise)
-		if wav != null:
+	var acting: Dictionary = beat.get("acting", {})
+	if model != "" or acting.has("voice"):
+		# Acting: the voice recipe (@name) × the line's (emote) × its {overrides} (docs/voices.md §6).
+		var p := Acting.perform(model, str(beat.get("emote", "")), acting)
+		var text := Acting.speech_text(beat.text, lang, p)
+		var raw := Tts.synth_raw(text, p.voice, _voice_length / _speed() / maxf(float(p.speed), 0.1),
+			_voice_noise, {"blend": p.blend, "style_gain": p.style_gain})
+		if not raw.is_empty():
+			var wav := Tts.wav_from_raw(VoiceFx.process(raw.path, raw.rate, p), raw.rate)
 			return {"wav": wav, "dur": _wav_seconds(wav)}
-		Log.warning("TTS failed for voice '%s', using tone" % model, "Director")
+		Log.warning("TTS failed for voice '%s', using tone" % (p.voice if p.voice != "" else model), "Director")
 	var dur := maxf(MIN_BEAT, SECS_PER_CHAR * beat.text.length()) * _voice_length / _speed()
 	return {"wav": Tone.speech_like(dur, 140.0 * c.data.voice_pitch), "dur": dur}
 

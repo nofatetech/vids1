@@ -38,35 +38,38 @@ is never used for a video (§8). Creator ($22) if we want professional voice clo
 
 ## 3. Choosing a voice
 
-Same places as today, with the `eleven:` prefix:
+Same places as today. An ElevenLabs voice is a **voice recipe** (`@name`) in
+`voices/recipes.json`, the file local acting already uses (built 2026-12-09, [`voices.md`](voices.md) §6),
+with `voice: eleven:<voice_id>`:
 
 ```
 # character (.tres/.tscn)
-voices = { "en": "eleven:leo", "es": "eleven:leo_es" }
+voices = { "en": "@leo", "es": "@leo_es" }
 # episode frontmatter
-voices: { narrator: eleven:narrator_warm }
+voices: { narrator: "@narrator_warm" }
 ```
 
-`eleven:<name>` is an **alias** from a committed file, `voices/eleven.json`, so scripts stay
-readable and every setting lives in one place. A raw voice id also works (`eleven:21m00Tcm4…`)
-with default settings.
+A raw voice id also works (`eleven:21m00Tcm4…`) with default settings. ElevenLabs fields added to
+a recipe:
 
 ```json
 {
   "leo": {
-    "voice_id": "…",                      // from tools/eleven_tts.py voices / search
-    "name": "…", "source": "library",     // library | designed | account | clone
+    "voice": "eleven:<voice_id>",          // from tools/eleven_tts.py voices / search
+    "name": "…", "source": "library",      // library | designed | account | clone
     "model": "eleven_v4",
-    "settings": { "stability": 0.45, "similarity_boost": 0.75, "style": 0.3, "speed": 1.0 },
-    "fallback": "kokoro:am_puck",         // what speaks when the line isn't bought yet
-    "language": "en",
+    "settings": { "stability": 0.45, "similarity_boost": 0.75, "style": 0.3 },
+    "fallback": "@kid_boy",                // what speaks when the line isn't bought yet
     "notes": "young, playful"
   }
 }
 ```
 
+Local fields (pitch, fx, gain) still apply after ElevenLabs, so a radio or phone effect works on
+any voice.
+
 Voice ids aren't secrets, so this file is public. The **fallback** is the key to free drafts: any
-line not yet bought speaks with the alias's Kokoro (or Piper) voice, with correct timing, so the
+line not yet bought speaks with the recipe's local voice (Kokoro/Piper, with local acting), with correct timing, so the
 whole episode can be blocked, timed and reviewed before spending anything.
 
 ## 4. Buying lines: the voice pass
@@ -103,10 +106,10 @@ pins the one you liked. Old takes stay in the cache (and the ledger) until prune
 ## 5. Delivery: emotes and moods
 
 - **Emotes → audio tags.** `(whisper)` → `[whispers]`, `(laugh)` → `[laughs]`, `(angry)`,
-  `(excited)`, `(sad)`, `(sigh)`… A mapping table in `voices/eleven.json` (`"emotes": {…}`) turns
-  our words into the model's tags; an unknown emote passes through as `[emote]` (v4 accepts free
+  `(excited)`, `(sad)`, `(sigh)`… `voices/emotes.json` (local acting presets, with aliases in
+  English and Spanish) gains a `tag` per emote that turns our words into the model's tags; an unknown emote passes through as `[emote]` (v4 accepts free
   tags) and the check lists it. Tags also work mid-line: `Prove it. (beat) [laughs] Fine.`
-  Kokoro and Piper keep ignoring emotes, so fallback lines stay neutral.
+  Fallback lines use the local presets (speed, pitch, gain, effects) for the same emote.
 - **Moods → settings.** The scene mood already sets pace; for ElevenLabs it also sets `speed`
   (clamped to what the API accepts) and nudges `stability`/`style` (tense: lower stability; calm:
   higher). Changing a scene's mood re-buys that scene's lines: the call sheet says so.
@@ -120,12 +123,12 @@ pins the one you liked. Old takes stay in the cache (and the ledger) until prune
 |---|---|
 | `tools/eleven_tts.py` | stdlib only (urllib, no venv). `voices` (account), `search "<words>"` (shared library), `say <alias\|id> "text"` (audition; prints the cost), `usage` (subscription credits + ledger), `serve` (same JSON-lines protocol as Kokoro, plus `chars` and `usd` in each reply), `prune`. Later: `design "<description>"`. |
 | `domains/audio/tts.gd` | `eleven:` provider. Cache-only `synth` (no network); the server is used only by the voice pass. The Kokoro server code becomes a shared `_ServerProcess` for both. Raw PCM 24 kHz like Kokoro (`output_format=pcm_24000`, any plan), trailing silence trimmed. |
-| `domains/audio/eleven_voices.gd` | loads `voices/eleven.json`: alias → id, model, settings, fallback, emote table. |
+| `domains/audio/acting.gd` | (exists) recipes gain `model`, `settings`, `fallback`; emotes gain `tag`. |
 | `domains/director/director.gd` | `_clip_for`: eleven line cached → play it; else the alias's fallback. New voice-pass mode (`--voices`, `--buy`) that walks beats and collects requests. |
 | `domains/director/prep_check.gd` | bought/missing/fallback per role, $ to buy, unknown emotes, Free plan error. |
 | `domains/credits/credits.gd` | ElevenLabs voices: license `ElevenLabs <plan> plan`, `commercial` from the plan; `made_with` lists ElevenLabs. |
 | `render.sh` | `--voices`, `--buy`, `--buy-voices`, `--max-usd`, `--retake`. |
-| `voices/eleven.json` | committed aliases (no keys). |
+| `voices/recipes.json`, `voices/emotes.json` | (exist) committed recipes and emotes (no keys). |
 
 Alignment JSON (per-character times) is saved beside each cached clip for later captions/visemes.
 
@@ -138,7 +141,7 @@ Alignment JSON (per-character times) is saved beside each cached clip for later 
   (alignment, request, seed), and `ledger.jsonl`, not Godot's user data folder, which is easy to
   wipe. `VIDS_MEDIA_DIR` overrides. Back it up like project media.
 - **Public repo** holds only code, aliases and docs. Client voices (clones, client-specific
-  designs) go in a private alias file: `~/Vids1-media/voices/eleven.json` merges over the
+  designs) go in a private recipe file: `~/Vids1-media/voices/recipes.json` merges over the
   committed one.
 
 ## 8. Rules (licensing, consent, safety)
@@ -158,7 +161,7 @@ Alignment JSON (per-character times) is saved beside each cached clip for later 
 
 1. **Tool + key**: `tools/eleven_tts.py voices | search | say | usage`, keys file, ledger.
    Done when: we audition 5 library voices for Leo, Lucas and the narrator for < $0.05.
-2. **Cache-only provider + aliases + fallback**: `eleven:` in `Tts`, `voices/eleven.json`, call
+2. **Cache-only provider + aliases + fallback**: `eleven:` in `Tts`, recipe fields, call
    sheet counts, credits. Done when: an episode with eleven aliases and nothing bought renders
    fully on Kokoro fallbacks, and the check says what's missing and what it costs.
 3. **Voice pass**: `--voices`, `--buy`, `--buy-voices`, budget guard, seeds, retakes.

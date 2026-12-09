@@ -82,6 +82,9 @@ static func build(script: EpisodeScript, path: String, stage_name: String, set_n
 ## The voice model a line is spoken with (the Director's rule: the episode's `voices:` for the
 ## line's role or cast id, else the character's voice for the line's language).
 static func voice_model(script: EpisodeScript, beat: Dictionary, data: CharacterData, fallback_lang: String) -> String:
+	var acting: Dictionary = beat.get("acting", {})
+	if acting.has("voice"):   # a line's own {voice: …}
+		return str(acting.voice)
 	for key in [str(beat.get("role", "")), str(beat.get("speaker", ""))]:
 		if key != "" and script.voices.has(key):
 			return str(script.voices[key])
@@ -97,6 +100,7 @@ static func line_language(script: EpisodeScript, beat: Dictionary, data: Charact
 	return fallback_lang if fallback_lang != "" else "en"
 
 static func voice_license(model: String) -> String:
+	model = Acting.base_voice(model)   # a recipe's license is its base voice's
 	if Tts.is_kokoro(model):
 		return KOKORO_LICENSE
 	var parts := model.split("-")
@@ -340,7 +344,7 @@ func _tts_engines() -> String:
 	var names := []
 	for c in cast:
 		for v in c.voices:
-			var n := "Kokoro TTS" if Tts.is_kokoro(str(v.model)) else "Piper TTS"
+			var n := "Kokoro TTS" if Tts.is_kokoro(Acting.base_voice(str(v.model))) else "Piper TTS"
 			if not n in names:
 				names.append(n)
 	names.sort()

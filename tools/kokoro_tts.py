@@ -14,7 +14,9 @@ f = French, h = Hindi, i = Italian, p = Brazilian Portuguese (j/z, Japanese/Chin
 packages and aren't supported here). The second letter is f(emale) / m(ale).
 
 serve: one process per render, so the model loads once (~10 s; then ~0.5 s a line on a GPU).
-Reads one JSON request per line on stdin: {"text", "voice", "speed", "out"}; writes 16-bit mono
+Reads one JSON request per line on stdin: {"text", "voice", "speed", "out"} plus optional
+"blend" ({"bm_george": 0.3}: mixes voices; the base keeps 1 - the rest) and "style_gain" (>1 more
+of the voice's character, <1 flatter; scaled from the average voice of its language); writes 16-bit mono
 PCM (24 kHz) to "out" and answers one JSON line: {"ok": true, "rate": 24000} or
 {"ok": false, "error": "..."}. Library/ONNX logs go to <out dir>/kokoro.log, never to stdout.
 
@@ -117,6 +119,25 @@ def _load():
     return Kokoro.from_session(sess, VOICES)
 
 
+def style_for(k, voice, blend=None, style_gain=1.0, _avg={}):
+    """A voice's style vector, optionally blended with others and pushed from its language's average."""
+    v = k.get_voice_style(voice)
+    if blend:
+        rest = sum(float(w) for w in blend.values())
+        if not 0.0 <= rest < 1.0:
+            raise ValueError(f"blend weights must add up to less than 1, got {rest}")
+        v = (1.0 - rest) * v
+        for name, w in blend.items():
+            v = v + float(w) * k.get_voice_style(name)
+    if abs(style_gain - 1.0) > 1e-3:
+        letter = voice[:1]
+        if letter not in _avg:
+            import numpy as np
+            _avg[letter] = np.mean([k.get_voice_style(n) for n in k.get_voices() if n[:1] == letter], axis=0)
+        v = _avg[letter] + style_gain * (v - _avg[letter])
+    return v
+
+
 def _pcm16(samples):
     import numpy as np
     return (np.clip(samples, -1.0, 1.0) * 32767.0).astype("<i2").tobytes()
@@ -136,7 +157,8 @@ def serve():
         try:
             req = json.loads(line)
             voice = req["voice"]
-            samples, rate = k.create(req["text"], voice=voice, speed=float(req.get("speed", 1.0)), lang=lang_of(voice))
+            style = style_for(k, voice, req.get("blend"), float(req.get("style_gain", 1.0)))
+            samples, rate = k.create(req["text"], voice=style, speed=float(req.get("speed", 1.0)), lang=lang_of(voice))
             tmp = req["out"] + ".part"
             with open(tmp, "wb") as f:
                 f.write(_pcm16(samples))
