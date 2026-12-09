@@ -161,7 +161,67 @@ Episode overrides: `order_journey` casts `narrator: sage`, `dispatcher: leo`, `p
 and sets `voices: { narrator: kokoro:af_heart, dispatcher: kokoro:am_michael, picker:
 kokoro:am_eric }`.
 
-## 6. Casting a voice
+## 6. What we can control (knobs)
+
+Tested 2026-12-09 (samples were made in `~/Downloads/vids1-voices/knobs/`, not in the repo).
+"Used" says whether Vids1 sets it today.
+
+### Kokoro
+
+| Knob | Range | What it does | Used |
+|---|---|---|---|
+| `speed` | 0.5–2.0 | pace (0.8 = +20 % length, 1.3 = −24 %); pitch stays | ✅ mood pace × `voice_speed:` |
+| voice | 41 voices | timbre, accent, gender | ✅ |
+| **voice blend** | any mix | the voice is a style vector: `0.7·am_puck + 0.3·bm_george` is a new, stable in-between voice (new characters without new models) | ❌ |
+| style gain | ~0.7–1.6 | push a voice away from an average voice: >1 more of its character, <1 flatter. Experimental, artifacts past ~1.6 | ❌ |
+| punctuation | text | `!`, `?`, `…`, `—`, commas change rhythm and some intonation; `…` and `—` add pauses. Questions barely rise. | ✅ (whatever the script says) |
+| phonemes | IPA text | exact pronunciation and stress (names, brands, Spanish words in English lines) | ❌ |
+| language | per voice | `en-us`, `en-gb`, `es`, `fr-fr`, `it`, `pt-br`, `hi` phonemizer | ✅ from the voice's letter |
+
+No emotion, pitch or whisper control: Kokoro reads "neutral-expressive". Same input → same audio
+(we cache anyway).
+
+### Piper
+
+| Knob | Range | What it does | Used |
+|---|---|---|---|
+| `length_scale` | ~0.5–2 | pace (>1 slower) | ✅ mood pace × `voice_speed:` |
+| `noise_scale` | 0–1 (0.667) | expressiveness / variation in tone; low = flat, high = lively, unstable | ✅ mood |
+| `noise_w` | 0–1 (0.8) | rhythm variation between sounds | ❌ |
+| `sentence_silence` | seconds | pause between sentences | ✅ fixed 0.05 s |
+| speaker | multi-speaker models | e.g. `en_US-libritts-high` has hundreds of speakers in one model (check each license) | ❌ |
+
+### Any engine: after synthesis (ffmpeg, all installed here)
+
+| Effect | How | Good for |
+|---|---|---|
+| pitch shift, keep speed | `rubberband=pitch=1.35:formant=shifted` | **kid voices** from adult voices; deeper villains (`pitch=0.8`) |
+| speed, keep pitch | `atempo` / `rubberband=tempo=` | fine pacing beyond the engine's |
+| phone / radio | `highpass=300,lowpass=3400` | calls, walkie-talkies, dispatch |
+| whisper-ish | phase-randomized spectrum (`afftfilt`), quieter, high-passed | `(whisper)` until ElevenLabs |
+| echo / room | `aecho`, convolution reverb | caves, halls, thoughts, narrator voice-of-god |
+| gain | `volume` | `(shout)` louder, `(mutter)` quieter (the final mix is loudness-normalized as a whole) |
+| robot / tremble | `vibrato`, `tremolo` | robots, scared, cold |
+
+Lip flap and timing follow the processed clip, so effects need no other change.
+
+### Ideas: local acting (not built)
+
+What it would take to make `(emote)` do something without ElevenLabs:
+
+- **Emote presets**: `(whisper)` → quieter + whisper-ish filter; `(shout)` → speed 1.1, `!`, +4 dB;
+  `(sad)` → speed 0.85, pitch 0.97, style gain 0.8; `(excited)` → speed 1.15, pitch 1.03, style
+  gain 1.2; `(scared)` → speed 1.1 + tremolo; `(thinking)` → `…` pauses. A table in one place, so
+  the same script plays on Kokoro, Piper and later ElevenLabs (which maps emotes to audio tags).
+- **Character voice = recipe**, not just a name: `kokoro:am_puck` plus a blend, pitch and effects,
+  e.g. a kid Leo: `am_puck` pitch 1.3, formant shifted. Needs a small syntax or a voices file
+  (ElevenLabs plans `voices/eleven.json` aliases; local voices can share that format).
+- **Pronunciation dictionary**: word → phonemes for names and brands, applied before Kokoro.
+- **Per-line overrides**: `{speed: 0.9}`, `{pitch: 1.1}` on a line for fine timing.
+- **Chatterbox** (MIT, local, GPU) has a real emotion-intensity control; worth a test before
+  paying for every emotional line.
+
+## 7. Casting a voice
 
 1. Listen: `tools/kokoro_tts.py say <voice> "<a line from the script>"`, or every voice at once:
    `tools/kokoro_tts.py sample -o /tmp/sampler --langs ab "I'm {name}, and that's my cookie."`

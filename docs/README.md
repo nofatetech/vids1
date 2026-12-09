@@ -323,6 +323,8 @@ Each line takes the most specific audio it has: recorded take → generated voic
 network at render) → Kokoro/Piper → tone. Voice catalog and cast: [`voices.md`](voices.md). Personal/client audio lives in a private media folder.
 - [x] **Kokoro voices** (local, Apache-2.0): `kokoro:<voice>`, one server process per render,
       cached per line like Piper; `tools/kokoro_tts.py` installs, lists and auditions voices
+- [ ] **Local acting**: `(emote)` presets (speed, pitch, blend, effects) and voice recipes for
+      Kokoro/Piper; knobs listed in [`voices.md`](voices.md) §6
 - [ ] **ElevenLabs TTS** (plan: [`plan-elevenlabs.md`](plan-elevenlabs.md)): `eleven:<voice_id>`, fetch-to-cache, cost estimate, `(emote)` delivery
 - [ ] **Sources + takes + own sounds**: line ids, take import/stale check, sfx/music/ambience files
 - [ ] **Recording workflow**: voice-actor sheet, mic recording tool, Studio Record button
@@ -538,3 +540,6 @@ See [`timeline-spec.md`](timeline-spec.md) for the script grammar and beat→sec
   voice pass (`--voices` dry run, `--buy`) buys missing lines into a private cache with a budget
   guard and ledger, renders stay offline; `(emote)` → audio tags, mood → settings; paid plan only,
   clones need consent. ~$0.18 voices all 12 current episodes on `eleven_v4`.
+- **2026-12-09** — **Voice knobs documented** (`voices.md` §6): Kokoro speed, voice blending, style
+  gain, phonemes; Piper length/noise/noise_w/speakers; ffmpeg effects (kid pitch with formant
+  shift, phone, whisper-ish, echo). Planned "local acting": emote presets and voice recipes.
