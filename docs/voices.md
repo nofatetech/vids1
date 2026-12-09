@@ -147,8 +147,8 @@ know which is which, but nothing in the repo uses them; the credits flag one if 
 
 | Character | Universe | Who | Voices | License | Episodes |
 |---|---|---|---|---|---|
-| `leo` | leo_lucas | Leo, co-lead | en `kokoro:am_puck`, es `kokoro:em_alex` | Apache-2.0 | 10 (cookie, cow, taco_debate, promo_vids1, order_journey, …) |
-| `lucas` | leo_lucas | Lucas, co-lead | en `kokoro:bm_fable`, es `es_MX-claude-high` (Piper) | Apache-2.0 | 10 (same as Leo) |
+| `leo` | leo_lucas | Leo, co-lead (kid) | en `@kid_boy` (`am_puck`), es `@kid_boy_es` (`em_alex`) | Apache-2.0 | 10 (cookie, cow, taco_debate, promo_vids1, order_journey, …) |
+| `lucas` | leo_lucas | Lucas, co-lead (kid) | en `@kid_boy_uk` (`bm_fable`), es `@kid_boy_es_mx` (`es_MX-claude-high`, Piper) | Apache-2.0 | 10 (same as Leo) |
 | `sage` | public_domain | calm, data-driven | en `kokoro:bm_george` | Apache-2.0 | order_journey, pd_demo |
 | `glyph` | public_domain | image-cutout sample | en `kokoro:bm_lewis` | Apache-2.0 | pd_demo |
 | `farmer` | public_domain | wants more land (blocky) | en `kokoro:am_michael` | Apache-2.0 | blocky_demo |
@@ -156,7 +156,8 @@ know which is which, but nothing in the repo uses them; the credits flag one if 
 | `kid` | public_domain | curious, red cap (blocky) | en `kokoro:af_sky` | Apache-2.0 | blocky_demo |
 
 Lucas speaks Spanish with Piper's `es_MX-claude-high` because Kokoro has one young male Spanish
-voice (`em_alex`), and Leo has it. Switched from Piper on 2026-12-09; before that Leo and Sage
+voice (`em_alex`), and Leo has it. Both are kids since 2026-12-09: adult voices pitched up with
+the formant shifted (recipes in `voices/recipes.json`). Switched from Piper on 2026-12-09; before that Leo and Sage
 used `en_US-ryan-high` (non-commercial).
 
 Episode overrides: `order_journey` casts `narrator: sage`, `dispatcher: leo`, `picker: lucas`
@@ -245,7 +246,7 @@ scene mood: speeds and pitches multiply, gains add, effects add up.
 | `gain_db` | `-3` | louder/quieter (a limiter stops clipping) |
 | `fx` | `["radio"]` | effects, in order (below) |
 
-Ready-made: `kid_boy`, `kid_girl`, `old_man`, `old_woman`, `giant`, `villain`, `narrator_warm`,
+Ready-made: `kid_boy`, `kid_boy_uk`, `kid_boy_es`, `kid_boy_es_mx`, `kid_girl`, `old_man`, `old_woman`, `giant`, `villain`, `narrator_warm`,
 `narrator_deep`, `dispatcher` (radio), `on_the_phone`, `robot`. Use one for a character
 (`voices = { "en": "@kid_boy" }`), an episode role (`voices: { narrator: "@narrator_warm" }`; quote
 it in the frontmatter) or one line (`{voice: @robot}`). Credits use the base voice's license.

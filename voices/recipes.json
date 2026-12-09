@@ -1,6 +1,9 @@
 {
   "_doc": "Voice recipes: a base voice plus blend, pace, pitch and effects. Use as `@name` wherever a voice goes (character voices, episode voices:, a line's {voice: @name}). Fields (all optional but voice): blend {voice: weight} mixes Kokoro voices (weights of the base = 1 - sum); style_gain >1 = more character, <1 flatter (Kokoro; Piper: expressiveness); speed (1 = engine pace); pitch (1 = none) with formant 'preserved' (same person, higher/lower) or 'shifted' (smaller/bigger person: kids, giants); gain_db; fx [names from docs/voices.md]. See docs/voices.md section 6.",
   "kid_boy":        { "voice": "kokoro:am_puck",    "pitch": 1.3,  "formant": "shifted", "speed": 1.05, "notes": "young boy from an adult voice" },
+  "kid_boy_uk":     { "voice": "kokoro:bm_fable",   "pitch": 1.28, "formant": "shifted", "speed": 1.05, "notes": "young British boy (Lucas)" },
+  "kid_boy_es":     { "voice": "kokoro:em_alex",    "pitch": 1.28, "formant": "shifted", "speed": 1.05, "notes": "young Spanish-speaking boy (Leo)" },
+  "kid_boy_es_mx":  { "voice": "es_MX-claude-high", "pitch": 1.25, "formant": "shifted", "speed": 1.05, "notes": "young Mexican boy, Piper (Lucas)" },
   "kid_girl":       { "voice": "kokoro:af_sky",     "pitch": 1.22, "formant": "shifted", "speed": 1.05, "notes": "young girl from an adult voice" },
   "old_man":        { "voice": "kokoro:bm_george",  "pitch": 0.94, "speed": 0.9, "style_gain": 0.9 },
   "old_woman":      { "voice": "kokoro:bf_emma",    "pitch": 0.95, "speed": 0.9, "fx": ["tremble_light"] },
