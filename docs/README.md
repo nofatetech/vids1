@@ -354,6 +354,15 @@ What fills the M13 media folders, all CC0/PD or ours, fetched or generated ahead
 - [ ] **Voices + assets**: LibriVox narration, Smithsonian/NASA 3D, museum CC0 art, early film
 - [ ] **Looks**: silent, storybook, engraving, shadow theater, stop motion, teaching x-ray views
 
+### M17 — Studio, screens, live and VR  ⬜ plan  (plan: [`plan-studio.md`](plan-studio.md))
+One virtual TV studio, rebuilt per show; screens show media and guests; real people keyed in; live into OBS; a drive-in for VR and browser guests.
+- [ ] **Level 0**: `studio_a` + desk set (wide and vertical setups), surfaces + `[feed:]`, graphics layer (lower thirds, bug, ticker)
+- [ ] **Packs from outside the repo**: `VIDS_PACKS` search roots, `.pck` mounting
+- [ ] **Level 1**: video-plane actor with chroma-key shader, `tools/matte.py` for footage without a green screen
+- [ ] **Level 2**: `live.sh` + obs-websocket bridge
+- [ ] **Level 3**: drive-in set (WebXR + OpenXR), 2–10 people, audience crowd and reactions
+- [ ] **Later**: generators, OSM/DEM geo, set builder in the Studio dock; Blender add-on (glTF extras → marks, setups, surfaces), IFC via Bonsai, STEP via FreeCAD, DXF floor plans
+
 ### M8 — Story graph (multi-path stories)  ⬜  (research done; see progress log)
 Prior art: Ink/Twine/Yarn for authoring; formal models (choices-as-edges/nodes, hypertext,
 storylets/quality-based, character supernodes). Maps cleanly onto us:
@@ -551,3 +560,7 @@ See [`timeline-spec.md`](timeline-spec.md) for the script grammar and beat→sec
   `voices/pronounce.json` respellings. `Acting` combines recipe × emote × overrides; `VoiceFx`
   runs ffmpeg (rubberband pitch, phone/radio/whisper/echo/hall/robot/tremble) with its own cache.
   Prep check lists unknown emotes, recipes, keys and effects; credits use a recipe's base voice.
+- **2026-12-10** — **Planned M17** (`plan-studio.md`): a virtual TV studio built like a real one
+  (stage → set → dressing → rig → surfaces → feeds), the desk show as the first format (talk,
+  panel, news), guests on screens before keying, packs from outside the repo, video-plane actors
+  for real people, live into OBS through obs-websocket, and a drive-in for VR and browser guests.
