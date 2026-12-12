@@ -80,6 +80,23 @@ const KIT := {
 		["head", Vector3(-0.13, 0.385, -0.12), Vector3(0.04, 0.05, 0.04)],
 		["head", Vector3(0.13, 0.385, -0.12), Vector3(0.04, 0.05, 0.04)],
 		["head", Vector3(0, 0.39, 0.12), Vector3(0.045, 0.065, 0.04)]]},
+	"deerstalker": {"color": Color(0.55, 0.47, 0.34), "boxes": [
+		["head", Vector3(0, 0.33, 0), Vector3(0.32, 0.08, 0.30)],
+		["head", Vector3(0, 0.3, 0.19), Vector3(0.22, 0.02, 0.1)],
+		["head", Vector3(0, 0.3, -0.19), Vector3(0.22, 0.02, 0.1)],
+		["head", Vector3(-0.162, 0.26, 0), Vector3(0.02, 0.09, 0.12)],
+		["head", Vector3(0.162, 0.26, 0), Vector3(0.02, 0.09, 0.12)],
+		["head", Vector3(0, 0.385, 0), Vector3(0.05, 0.03, 0.05)]]},
+	"cape": {"color": "shirt", "boxes": [
+		["spine_02", Vector3(0, 1.43, -0.01), Vector3(0.5, 0.2, 0.28)]]},
+	"coat": {"color": "shirt", "boxes": [
+		["pelvis", Vector3(0, 0.76, -0.12), Vector3(0.4, 0.42, 0.04)]]},
+	"mask": {"color": Color(0.05, 0.05, 0.06), "boxes": [
+		["head", Vector3(0, 0.19, 0.147), Vector3(0.31, 0.06, 0.012)],
+		["head", Vector3(0, 0.19, -0.147), Vector3(0.31, 0.05, 0.012)]]},
+	"magnifier": {"color": Color(0.75, 0.6, 0.25), "boxes": [
+		["hand_r", Vector3(-0.86, 1.44, -0.065), Vector3(0.12, 0.03, 0.03)],
+		["hand_r", Vector3(-0.97, 1.44, -0.065), Vector3(0.1, 0.12, 0.02)]]},
 	"horns": {"color": Color(0.42, 0.05, 0.05), "boxes": [
 		["head", Vector3(-0.1, 0.32, 0.03), Vector3(0.06, 0.07, 0.06), Vector3(0, 0, 20)],
 		["head", Vector3(0.1, 0.32, 0.03), Vector3(0.06, 0.07, 0.06), Vector3(0, 0, -20)],

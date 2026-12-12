@@ -12,6 +12,7 @@ const TALK_DISTANCE := 0.95     # how close an actor stops when walking up to an
 const SEAT_APPROACH := 0.5      # stand this far to the seat's side before sitting
 
 var set_node: StageSet
+var episode_dir := ""           # folder of the episode being rendered (studio feeds look here)
 var camera: ShotCamera          # the cinematographer: frames whichever shot is up
 var editor: CutEditor           # the editor: decides when to cut and to what
 var _actors := {}               # role id -> Actor3D

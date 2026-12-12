@@ -354,9 +354,9 @@ What fills the M13 media folders, all CC0/PD or ours, fetched or generated ahead
 - [ ] **Voices + assets**: LibriVox narration, Smithsonian/NASA 3D, museum CC0 art, early film
 - [ ] **Looks**: silent, storybook, engraving, shadow theater, stop motion, teaching x-ray views
 
-### M17 — Studio, screens, live and VR  ⬜ plan  (plan: [`plan-studio.md`](plan-studio.md))
+### M17 — Studio, screens, live and VR  🟡 level 0 done  (plan: [`plan-studio.md`](plan-studio.md))
 One virtual TV studio, rebuilt per show; screens show media and guests; real people keyed in; live into OBS; a drive-in for VR and browser guests.
-- [ ] **Level 0**: `studio_a` + desk set (wide and vertical setups), surfaces + `[feed:]`, graphics layer (lower thirds, bug, ticker)
+- [x] **Level 0** (2026-12-12): `studio_a` + desk set (setups framed per aspect), surfaces + `[feed:]`, graphics layer (lower thirds, bug, ticker, card), `User 1`, `desk_demo`
 - [ ] **Packs from outside the repo**: `VIDS_PACKS` search roots, `.pck` mounting
 - [ ] **Level 1**: video-plane actor with chroma-key shader, `tools/matte.py` for footage without a green screen
 - [ ] **Level 2**: `live.sh` + obs-websocket bridge
@@ -564,3 +564,10 @@ See [`timeline-spec.md`](timeline-spec.md) for the script grammar and beat→sec
   (stage → set → dressing → rig → surfaces → feeds), the desk show as the first format (talk,
   panel, news), guests on screens before keying, packs from outside the repo, video-plane actors
   for real people, live into OBS through obs-websocket, and a drive-in for VR and browser guests.
+- **2026-12-12** — **M17 level 0: the studio.** `sets/studio_a` (built from code in metres; setups
+  framed for the render's aspect, so wide, vertical and square share one script), `StudioSet`
+  (`domains/studio/`): `[feed:]` puts pictures, any common video (converted once to Theora) or text
+  on named screens; `BroadcastGraphics`: `[lower_third:]`, `[bug:]`, `[ticker:]`, `[card:]`;
+  `[cue: dress …]` renames and recolours. New sample anchor `user_1` (blocky detective: accessories
+  deerstalker, cape, coat, mask, magnifier; voice `@detective`). `render.sh` accepts absolute
+  episode paths (it always prefixed `res://`). Demo: `desk_demo`.

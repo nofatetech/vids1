@@ -13,5 +13,6 @@
   "narrator_deep":  { "voice": "kokoro:am_michael", "blend": { "bm_george": 0.35 }, "pitch": 0.96, "speed": 0.95 },
   "dispatcher":     { "voice": "kokoro:am_michael", "fx": ["radio"] },
   "on_the_phone":   { "voice": "kokoro:af_nicole",  "fx": ["phone"] },
+  "detective":      { "voice": "kokoro:bm_daniel",  "blend": { "bm_george": 0.45 }, "speed": 0.97, "notes": "calm British anchor (User 1)" },
   "robot":          { "voice": "kokoro:am_echo",    "speed": 0.95, "fx": ["robot"] }
 }

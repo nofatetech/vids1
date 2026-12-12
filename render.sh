@@ -73,6 +73,8 @@ case "$episode" in
 esac
 [[ -f "$episode" ]] || die "episode not found: $episode (have: $(ls episodes | sed 's/\.md$//' | tr '\n' ' '))"
 name="$(basename "$episode" .md)"
+# Godot path: project files as res://, episodes outside the repo (e.g. a private notes folder) as-is
+[[ "$episode" == /* ]] && ep_arg="$episode" || ep_arg="res://$episode"
 
 # --- resolve the style's resolution (single source: universe .tres, then StyleLibrary.BUILTIN) ---
 effective="$style"
@@ -140,7 +142,7 @@ out="output/$name${force_stage:+_$force_stage}${style:+_$style}${body:+_$body}${
 # --- credits only: write the share files and print the description ---
 if [[ -n "$credits_only" ]]; then
   mkdir -p output
-  credit_args=(--credits --episode "res://$episode" --meta-out "$PWD/$out")
+  credit_args=(--credits --episode "$ep_arg" --meta-out "$PWD/$out")
   [[ -n "$lang" ]] && credit_args+=(--language "$lang")
   [[ -n "$force_stage" ]] && credit_args+=(--stage "$force_stage")
   "$godot_bin" --headless --path . res://scenes/main.tscn -- "${credit_args[@]}" 2>&1 \
@@ -150,7 +152,7 @@ if [[ -n "$credits_only" ]]; then
 fi
 
 # --- prep check (script supervisor): fail in a second, not halfway through a render ---
-check_args=(--check --episode "res://$episode")
+check_args=(--check --episode "$ep_arg")
 [[ -n "$end_credits" ]] && check_args+=(--end-credits "$end_credits")
 [[ -n "$lang" ]] && check_args+=(--language "$lang")
 [[ -n "$force_stage" ]] && check_args+=(--stage "$force_stage")
@@ -167,7 +169,7 @@ fi
 
 # --- render ---
 mkdir -p output
-user_args=(--render --episode "res://$episode" --meta-out "$PWD/$out")
+user_args=(--render --episode "$ep_arg" --meta-out "$PWD/$out")
 [[ -n "$end_credits" ]] && user_args+=(--end-credits "$end_credits")
 [[ -n "$style" ]] && user_args+=(--style "$style")
 [[ -n "$lang" ]] && user_args+=(--language "$lang")

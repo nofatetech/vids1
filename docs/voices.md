@@ -150,6 +150,7 @@ know which is which, but nothing in the repo uses them; the credits flag one if 
 | `leo` | leo_lucas | Leo, co-lead (kid) | en `@kid_boy` (`am_puck`), es `@kid_boy_es` (`em_alex`) | Apache-2.0 | 10 (cookie, cow, taco_debate, promo_vids1, order_journey, …) |
 | `lucas` | leo_lucas | Lucas, co-lead (kid) | en `@kid_boy_uk` (`bm_fable`), es `@kid_boy_es_mx` (`es_MX-claude-high`, Piper) | Apache-2.0 | 10 (same as Leo) |
 | `sage` | public_domain | calm, data-driven | en `kokoro:bm_george` | Apache-2.0 | order_journey, pd_demo |
+| `user_1` | public_domain | studio anchor (detective look) | en `@detective` (`bm_daniel` + `bm_george`), es `kokoro:em_alex` | Apache-2.0 | desk_demo |
 | `glyph` | public_domain | image-cutout sample | en `kokoro:bm_lewis` | Apache-2.0 | pd_demo |
 | `farmer` | public_domain | wants more land (blocky) | en `kokoro:am_michael` | Apache-2.0 | blocky_demo |
 | `devil` | public_domain | smiling, generous offers (blocky) | en `kokoro:am_onyx` | Apache-2.0 | blocky_demo |

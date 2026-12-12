@@ -1,6 +1,7 @@
 # Plan: Studio, screens, live and VR  [M17]
 
-**Status: plan** (2026-12-10). Nothing here is built yet. It builds on the 3D stage
+**Status: slices 1–3 built** (2026-12-12): `studio_a`, `[feed:]`, broadcast graphics, `User 1`
+(see Built below). The rest is plan. It builds on the 3D stage
 ([`plan-3d.md`](plan-3d.md), M11): marks, setups, `cue()`, fetched assets, previs. The
 interview, debate and "presenter with a screen" showcases in `plan-3d.md` §10 become sets of the
 one studio described here.
@@ -114,6 +115,21 @@ Each slice ends with something that renders.
 8. **Audience.** Seats generated from a count and a riser shape; crowd figures as MultiMesh with
    a few idle loops; reactions as cues (`[audience: applause]`, `laugh`, `cheer`, `quiet`) that
    drive both animation and sound. A seat can hold a real attendee in a live or VR event.
+
+### Built (2026-12-12)
+
+- **Slice 1:** `sets/studio_a/` (built from code in metres). Instead of separate `v_` setups, the
+  set frames its setups for the render's aspect ratio when it loads (`StudioSet.fit_camera`), so
+  one set serves wide, vertical and square.
+- **Slice 2:** `[feed:]` on `wall_main`, `side_l`, `side_r`, `desk_front`: images, any common
+  video (ffmpeg → Ogg Theora once, cached in `user://feed_cache`), text slates, `off`. Files are
+  found next to the episode, in its `media/`, or in `res://media`. Not yet: `slide` and `data`
+  kinds, the 2D fallback, prep-check of feed files.
+- **Slice 3:** `[lower_third:]`, `[bug:]`, `[ticker:]`, `[card:]`, and `[cue: dress name=… accent=…]`.
+- **Cast:** `user_1` (blocky, detective look: new accessories `deerstalker`, `cape`, `coat`,
+  plus `mask` and `magnifier`), voice recipe `@detective`.
+- `render.sh` now renders episodes kept outside the repo by absolute path.
+- Demo: `episodes/desk_demo.md`.
 
 ## 5. Characters: real, animated, driven from outside
 

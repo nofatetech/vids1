@@ -276,7 +276,8 @@ static func _blocking(verb: String, args: String) -> Dictionary:
 # --- set cues (3D stage) ---
 
 ## Verbs that are shorthand for [cue: <verb> <args>]: the set implements them, not core.
-const SET_CUE_VERBS := ["viz"]
+## Studio sets (domains/studio/studio_set.gd) take feed and the broadcast graphics.
+const SET_CUE_VERBS := ["viz", "feed", "lower_third", "bug", "ticker", "card"]
 
 ## [cue: <verb> <args>] / [viz: <args>] -> {type:"cue", verb, args}. `args` stays raw (case and
 ## spacing kept): the set's own cue() parses it. Lets a set own its directives (a map
