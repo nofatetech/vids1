@@ -363,6 +363,14 @@ One virtual TV studio, rebuilt per show; screens show media and guests; real peo
 - [ ] **Level 3**: drive-in set (WebXR + OpenXR), 2–10 people, audience crowd and reactions
 - [ ] **Later**: generators, OSM/DEM geo, set builder in the Studio dock; Blender add-on (glTF extras → marks, setups, surfaces), IFC via Bonsai, STEP via FreeCAD, DXF floor plans
 
+### M18 — The House: a stage for reality shows  ⬜ plan  (plan: [`plan-house.md`](plan-house.md))
+A house built like the studio: rooms as sets, room cams, a confessional; state that persists between scenes; a simulated house whose event log becomes episodes; real people and real houses later.
+- [ ] **Level 0**: `house_a` stage, rooms in scripts (`[enter:]`, room cams), confessional, `house_demo`
+- [ ] **Level 1**: `HouseState` (day, positions, relationships, moods, flags) and `[state:]`
+- [ ] **Level 2**: sim runner with NPC brains, event log, rules-based story editor
+- [ ] **Level 3**: agent bridge (perception in, action out, budgets, content filter), live house
+- [ ] **Level 4**: real contestants (screens, then keyed), house from a DXF/IFC floor plan
+
 ### M8 — Story graph (multi-path stories)  ⬜  (research done; see progress log)
 Prior art: Ink/Twine/Yarn for authoring; formal models (choices-as-edges/nodes, hypertext,
 storylets/quality-based, character supernodes). Maps cleanly onto us:
@@ -571,3 +579,8 @@ See [`timeline-spec.md`](timeline-spec.md) for the script grammar and beat→sec
   `[cue: dress …]` renames and recolours. New sample anchor `user_1` (blocky detective: accessories
   deerstalker, cape, coat, mask, magnifier; voice `@detective`). `render.sh` accepts absolute
   episode paths (it always prefixed `res://`). Demo: `desk_demo`.
+- **2026-12-12** — **Planned M18** (`plan-house.md`): the house as a studio for reality shows.
+  Rooms are sets with fixed room cams and a confessional; `HouseState` keeps day, positions,
+  relationships and moods between scenes; a simulated house (NPC brains, then outside agents
+  through the M17 bridge) writes an event log that a story editor turns into episode scripts;
+  live house through `live.sh`; real contestants and houses from floor plans later.

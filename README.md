@@ -71,6 +71,7 @@ episodes and runs check, draft and render.
 - [`docs/plan-templates.md`](docs/plan-templates.md): data templates; [`docs/plan-audio.md`](docs/plan-audio.md): planned audio sources.
 - [`docs/plan-content-packs.md`](docs/plan-content-packs.md): public-domain packs (ideas); [`docs/plan-learning.md`](docs/plan-learning.md): course, live DIY, "how they did it" (ideas).
 - [`docs/plan-media-library.md`](docs/plan-media-library.md): music, MIDI, sound, assets, shaders from free sources (ideas).
+- [`docs/plan-studio.md`](docs/plan-studio.md): studio, screens, live and VR; [`docs/plan-house.md`](docs/plan-house.md): the house, a stage for reality shows (plan).
 - Agent skill: [`vids1`](https://github.com/nofatetech/skills/tree/main/skills/vids1) in nofatetech/skills.
 
 ## Licenses
