@@ -36,4 +36,4 @@ outro for every episode of a show.
 **Direct the cameras.** With one anchor, the auto-editor keeps cutting to close-ups and the
 screens are rarely seen. Start a desk segment with `[camera: manual]`, then each
 `[shot: setup wall|desk|wide|anchor_close|guest_close]` holds until the next one;
-`[camera: auto]` hands back to the editor (good for anchor–guest talk). Episode: `desk_demo`.
+`[camera: auto]` hands back to the editor (good for anchor–guest talk). Episodes: `desk_demo` (anchor + guest, feeds, graphics) and `short_demo` (a fast ~50 s Short: no greeting, faster voice, the wall shot whenever the wall carries words, since close-ups crop them).

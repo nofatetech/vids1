@@ -581,3 +581,5 @@ See [`timeline-spec.md`](timeline-spec.md) for the script grammar and beat→sec
   found like a studio feed (next to the episode, in its show pack, their `media/`, `res://media`);
   it loops, ducks under speech like the placeholders, and `[music: stop]` now fades out over 0.8 s.
   The prep check reports a missing file.
+- **2026-12-12** — **`short_demo`:** a second studio example, the fast Short format (~50 s,
+  `voice_speed: 1.15`, no greeting, wall shot whenever the wall carries words).

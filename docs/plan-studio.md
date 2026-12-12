@@ -141,7 +141,7 @@ Each slice ends with something that renders.
   `deep`, `highlight`, `panel`, `logo` (shown on idle screens and title cards), and a beacon light
   in `studio_a` (`[cue: beacon on|off|dim|now off]`). New accessories: `pin`, `scarf`.
   Not yet: `.pck` packs, licences per pack file in credits.
-- Demo: `episodes/desk_demo.md`.
+- Demos: `episodes/desk_demo.md` (anchor + guest), `episodes/short_demo.md` (fast Short format).
 
 ## 5. Characters: real, animated, driven from outside
 
