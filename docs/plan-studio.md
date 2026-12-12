@@ -129,6 +129,18 @@ Each slice ends with something that renders.
 - **Cast:** `user_1` (blocky, detective look: new accessories `deerstalker`, `cape`, `coat`,
   plus `mask` and `magnifier`), voice recipe `@detective`.
 - `render.sh` now renders episodes kept outside the repo by absolute path.
+- **Slice 4: show packs** (`domains/script/show_pack.gd`). An episode says `show: <folder>`
+  (relative to the episode, absolute, or under `$VIDS_PACKS`). The folder's `pack.md` frontmatter
+  holds the look (`name`, `logo`, `bug: logo|"TEXT"`, `accent`, `deep`, `highlight`, `panel`), the
+  segments (`intro`, `outro`, `intro_portrait: false` to skip the intro in vertical; `{{title}}`
+  becomes the episode title) and defaults for any episode key (`stage`, `set`, `cast`, `language`…;
+  the episode wins). `media/` holds feed files, the logo and sounds; `characters/` holds
+  CharacterData `.tres` files (indexed alongside the universes). An episode can say `intro: off` /
+  `outro: off`. Composition is text, before parsing; `render.sh` reads `stage`/`style` from the
+  pack too. Studio additions for packs: `[cue: play sting.ogg]`, `[bug: logo.png]`, dress keys
+  `deep`, `highlight`, `panel`, `logo` (shown on idle screens and title cards), and a beacon light
+  in `studio_a` (`[cue: beacon on|off|dim|now off]`). New accessories: `pin`, `scarf`.
+  Not yet: `.pck` packs, licences per pack file in credits.
 - Demo: `episodes/desk_demo.md`.
 
 ## 5. Characters: real, animated, driven from outside

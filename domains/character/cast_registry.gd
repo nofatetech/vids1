@@ -45,6 +45,16 @@ static func universe_of(id: String) -> String:
 		return ""
 	return path.trim_prefix(UNIVERSES_DIR + "/").get_slice("/", 0)
 
+static var _extra_dirs: Array = []   # character folders outside res://universes (show packs)
+
+## Also index characters in `dir` (e.g. a show pack's characters/ folder, any absolute path).
+static func add_dir(dir: String) -> void:
+	if dir in _extra_dirs:
+		return
+	_extra_dirs.append(dir)
+	_ensure_index()
+	_index_characters(dir)
+
 static func rescan() -> void:
 	_index.clear()
 	_ensure_index()
@@ -68,6 +78,8 @@ static func _ensure_index() -> void:
 			_index_characters(UNIVERSES_DIR.path_join(u).path_join("characters"))
 		u = universes.get_next()
 	universes.list_dir_end()
+	for d in _extra_dirs:
+		_index_characters(d)
 
 static func _index_characters(dir: String) -> void:
 	var d := DirAccess.open(dir)

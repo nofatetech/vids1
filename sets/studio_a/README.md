@@ -23,10 +23,15 @@ Directives (from `domains/studio/studio_set.gd`, any studio set):
 | `[bug: "CHANNEL"]` | corner logo text |
 | `[ticker: "one" "two" "three"]` | scrolling strip along the top |
 | `[card: "Title" "Subtitle"]`, `[card: off]` | full-screen title card |
-| `[cue: dress name="MY SHOW" accent=#e94f37]` | the show's name on idle screens and its accent colour |
+| `[cue: dress name="MY SHOW" accent=#e94f37 deep=#5a0a0f highlight=#e3fc02 panel=#1f1f21 logo=logo.png]` | name, colours (lights, slates, second lines, panels) and a logo on idle screens and title cards |
+| `[bug: logo.png]` | a picture as the corner mark |
+| `[cue: play sting.ogg]` | play a sound file once (ogg, wav, mp3) |
+| `[cue: beacon on\|off\|dim\|now off]` | the round light above the LED wall (fades in about a second) |
 
-Feed files are found next to the episode, in its `media/` folder, or in `res://media`, so an
-episode kept outside the repo brings its own pictures.
+Feed files are found next to the episode, in its show pack, in their `media/` folders, or in
+`res://media`, so an episode kept outside the repo brings its own pictures. A show pack
+(`show:` in the frontmatter, see `docs/plan-studio.md` slice 4) sets the dress, logo, intro and
+outro for every episode of a show.
 
 **Direct the cameras.** With one anchor, the auto-editor keeps cutting to close-ups and the
 screens are rarely seen. Start a desk segment with `[camera: manual]`, then each

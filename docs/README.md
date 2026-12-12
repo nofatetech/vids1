@@ -357,7 +357,7 @@ What fills the M13 media folders, all CC0/PD or ours, fetched or generated ahead
 ### M17 — Studio, screens, live and VR  🟡 level 0 done  (plan: [`plan-studio.md`](plan-studio.md))
 One virtual TV studio, rebuilt per show; screens show media and guests; real people keyed in; live into OBS; a drive-in for VR and browser guests.
 - [x] **Level 0** (2026-12-12): `studio_a` + desk set (setups framed per aspect), surfaces + `[feed:]`, graphics layer (lower thirds, bug, ticker, card), `User 1`, `desk_demo`
-- [ ] **Packs from outside the repo**: `VIDS_PACKS` search roots, `.pck` mounting
+- [x] **Show packs** (2026-12-12): `show:` folder with `pack.md` (look, intro/outro, defaults), media and characters; `VIDS_PACKS` roots (`.pck` later)
 - [ ] **Level 1**: video-plane actor with chroma-key shader, `tools/matte.py` for footage without a green screen
 - [ ] **Level 2**: `live.sh` + obs-websocket bridge
 - [ ] **Level 3**: drive-in set (WebXR + OpenXR), 2–10 people, audience crowd and reactions
@@ -571,3 +571,9 @@ See [`timeline-spec.md`](timeline-spec.md) for the script grammar and beat→sec
   `[cue: dress …]` renames and recolours. New sample anchor `user_1` (blocky detective: accessories
   deerstalker, cape, coat, mask, magnifier; voice `@detective`). `render.sh` accepts absolute
   episode paths (it always prefixed `res://`). Demo: `desk_demo`.
+- **2026-12-12** — **M17 slice 4: show packs.** `show: <folder>` in an episode applies a pack kept
+  anywhere (`pack.md`: name, logo, colours, corner mark, intro/outro segments, default set, cast,
+  language; `media/`, `characters/`). `ShowPack` composes the text before parsing; `CastRegistry`
+  indexes pack characters; feeds and sounds look in the pack; `render.sh` reads stage/style from it.
+  Studio: `[cue: play <sound>]`, `[bug: <image>]`, dress `deep`/`highlight`/`panel`/`logo`, a
+  `studio_a` beacon light (`[cue: beacon …]`). Accessories `pin`, `scarf`.

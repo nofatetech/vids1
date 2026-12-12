@@ -9,17 +9,19 @@ const IMAGE_EXTS := ["png", "jpg", "jpeg", "webp", "svg"]
 const VIDEO_EXTS := ["ogv", "mp4", "webm", "mov", "mkv", "gif", "m4v"]
 const CACHE_DIR := "user://feed_cache"
 
-## The full path of `name`, or "" if it isn't found. `episode_dir` may be "".
-static func find(name: String, episode_dir: String) -> String:
+## The full path of `name`, or "" if it isn't found. `dirs`: folders to look in first (the
+## episode's, a show pack's), each also with its media/ subfolder; then res://media.
+static func find(name: String, dirs: Array) -> String:
 	if name == "":
 		return ""
 	var tries := []
 	if name.begins_with("res://") or name.begins_with("user://") or name.is_absolute_path():
 		tries.append(name)
 	else:
-		if episode_dir != "":
-			tries.append(episode_dir.path_join(name))
-			tries.append(episode_dir.path_join("media").path_join(name))
+		for d in dirs:
+			if str(d) != "":
+				tries.append(str(d).path_join(name))
+				tries.append(str(d).path_join("media").path_join(name))
 		tries.append("res://media".path_join(name))
 	for t in tries:
 		if t.begins_with("res://") and ResourceLoader.exists(t):
@@ -35,6 +37,13 @@ static func kind_of(path: String) -> String:
 	if ext in VIDEO_EXTS:
 		return "video"
 	return ""
+
+static func sound(path: String) -> AudioStream:
+	match path.get_extension().to_lower():
+		"ogg": return AudioStreamOggVorbis.load_from_file(path)
+		"wav": return AudioStreamWAV.load_from_file(path)
+		"mp3": return AudioStreamMP3.load_from_file(path)
+	return null
 
 static func image(path: String) -> Texture2D:
 	if path.begins_with("res://") and ResourceLoader.exists(path):

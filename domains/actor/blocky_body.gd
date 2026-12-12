@@ -91,6 +91,11 @@ const KIT := {
 		["spine_02", Vector3(0, 1.43, -0.01), Vector3(0.5, 0.2, 0.28)]]},
 	"coat": {"color": "shirt", "boxes": [
 		["pelvis", Vector3(0, 0.76, -0.12), Vector3(0.4, 0.42, 0.04)]]},
+	"pin": {"color": Color(0.99, 0.16, 0.2), "boxes": [
+		["spine_02", Vector3(-0.12, 1.4, 0.115), Vector3(0.05, 0.05, 0.015)]]},
+	"scarf": {"color": Color(0.89, 0.99, 0.01), "boxes": [
+		["spine_02", Vector3(0, 1.49, 0.0), Vector3(0.34, 0.06, 0.25)],
+		["spine_02", Vector3(0.08, 1.36, 0.115), Vector3(0.07, 0.2, 0.02)]]},
 	"mask": {"color": Color(0.05, 0.05, 0.06), "boxes": [
 		["head", Vector3(0, 0.19, 0.147), Vector3(0.31, 0.06, 0.012)],
 		["head", Vector3(0, 0.19, -0.147), Vector3(0.31, 0.05, 0.012)]]},

@@ -13,6 +13,15 @@ const TICKER_SPEED := 0.12      # screen widths per second
 var accent := Color(0.91, 0.31, 0.22)
 var ink := Color(1, 1, 1)
 var panel := Color(0.06, 0.07, 0.1, 0.88)
+var highlight := Color(0, 0, 0, 0)      # second lines, ticker edge, card bar ("" = accent / ink)
+var logo: Texture2D                     # shown above card titles when set
+var _bug_pic: TextureRect
+var _card_logo: TextureRect
+var _l3_style: StyleBoxFlat
+var _l3_role_style: StyleBoxFlat
+var _ticker_bar: ColorRect
+var _ticker_edge: ColorRect
+var _card_bar: ColorRect
 
 var _vp := Vector2(1280, 720)
 var _l3: Control
@@ -42,6 +51,7 @@ func handle(verb: String, args: String) -> bool:
 				_l3_on = false
 			else:
 				_ensure_l3()
+				_apply_colors()
 				_l3_name.text = words[0] if words.size() > 0 else ""
 				_l3_role.text = words[1] if words.size() > 1 else ""
 				_l3_role.visible = _l3_role.text != ""
@@ -50,10 +60,13 @@ func handle(verb: String, args: String) -> bool:
 		"bug":
 			_ensure_bug()
 			_bug.visible = not off
+			if _bug_pic:
+				_bug_pic.visible = false
 			if not off:
 				_bug.text = words[0] if words.size() > 0 else args
 		"ticker":
 			_ensure_ticker()
+			_apply_colors()
 			_ticker.visible = not off
 			if not off:
 				_ticker_label.text = ("     •     ".join(words) if words.size() > 0 else args) + "     •     "
@@ -63,6 +76,9 @@ func handle(verb: String, args: String) -> bool:
 				_card_on = false
 			else:
 				_ensure_card()
+				_apply_colors()
+				_card_logo.texture = logo
+				_card_logo.visible = logo != null
 				_card_title.text = words[0] if words.size() > 0 else ""
 				_card_sub.text = words[1] if words.size() > 1 else ""
 				_card_on = true
@@ -70,6 +86,37 @@ func handle(verb: String, args: String) -> bool:
 		_:
 			return false
 	return true
+
+## A picture as the corner mark (a logo), in place of the text bug.
+func set_bug_image(tex: Texture2D) -> void:
+	_ensure_bug()
+	_bug.visible = false
+	if _bug_pic == null:
+		var u := _unit()
+		_bug_pic = TextureRect.new()
+		_bug_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_bug_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_bug_pic.size = Vector2(u * 0.09, u * 0.09)
+		_bug_pic.modulate.a = 0.92
+		add_child(_bug_pic)
+	_bug_pic.position = _bug.position
+	_bug_pic.texture = tex
+	_bug_pic.visible = tex != null
+
+func _second() -> Color:
+	return highlight if highlight.a > 0.0 else ink.darkened(0.1)
+
+func _apply_colors() -> void:
+	if _l3_style:
+		_l3_style.bg_color = accent
+		_l3_role_style.bg_color = panel
+		_l3_role.add_theme_color_override("font_color", _second())
+	if _ticker_edge:
+		_ticker_edge.color = highlight if highlight.a > 0.0 else accent
+		_ticker_bar.color = panel
+	if _card_bar:
+		_card_bar.color = highlight if highlight.a > 0.0 else accent
+		_card.color = Color(panel.darkened(0.3), 1.0)
 
 ## Quoted strings in `args` ("A" "B"), else the parts split by `|`, else the whole text.
 static func quoted(args: String) -> Array:
@@ -136,6 +183,7 @@ func _ensure_l3() -> void:
 	_l3.add_theme_constant_override("separation", 0)
 	var top := PanelContainer.new()
 	var s1 := StyleBoxFlat.new()
+	_l3_style = s1
 	s1.bg_color = accent
 	s1.content_margin_left = u * 0.03
 	s1.content_margin_right = u * 0.04
@@ -146,6 +194,7 @@ func _ensure_l3() -> void:
 	top.add_child(_l3_name)
 	var bottom := PanelContainer.new()
 	var s2 := StyleBoxFlat.new()
+	_l3_role_style = s2
 	s2.bg_color = panel
 	s2.content_margin_left = u * 0.03
 	s2.content_margin_right = u * 0.04
@@ -183,6 +232,8 @@ func _ensure_ticker() -> void:
 	bar.position = Vector2(0, 0)
 	bar.clip_contents = true
 	var edge := ColorRect.new()
+	_ticker_edge = edge
+	_ticker_bar = bar
 	edge.color = accent
 	edge.size = Vector2(_vp.x, u * 0.006)
 	edge.position = Vector2(0, h - u * 0.006)
@@ -201,7 +252,7 @@ func _ensure_card() -> void:
 	var u := _unit()
 	_card = ColorRect.new()
 	_card.color = panel.darkened(0.3)
-	_card.color.a = 0.96
+	_card.color.a = 1.0
 	_card.size = _vp
 	var box := VBoxContainer.new()
 	box.size = _vp
@@ -211,6 +262,7 @@ func _ensure_card() -> void:
 	_card_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_card_title.custom_minimum_size.x = _vp.x * 0.86
 	var bar := ColorRect.new()
+	_card_bar = bar
 	bar.color = accent
 	bar.custom_minimum_size = Vector2(u * 0.18, u * 0.012)
 	bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -218,6 +270,13 @@ func _ensure_card() -> void:
 	_card_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_card_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_card_sub.custom_minimum_size.x = _vp.x * 0.8
+	_card_logo = TextureRect.new()
+	_card_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_card_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_card_logo.custom_minimum_size = Vector2(u * 0.22, u * 0.22)
+	_card_logo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_card_logo.visible = false
+	box.add_child(_card_logo)
 	box.add_child(_card_title)
 	box.add_child(bar)
 	box.add_child(_card_sub)

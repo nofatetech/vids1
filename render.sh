@@ -76,10 +76,27 @@ name="$(basename "$episode" .md)"
 # Godot path: project files as res://, episodes outside the repo (e.g. a private notes folder) as-is
 [[ "$episode" == /* ]] && ep_arg="$episode" || ep_arg="res://$episode"
 
+# --- frontmatter: a key from the episode, else from its show pack (`show:`, domains/script/show_pack.gd) ---
+front_of() { awk -v k="$2" 'NR==1&&/^---/{f=1;next} f&&/^---/{exit} f&&index($0,k":")==1{sub("^"k":[ \t]*","");gsub(/["\x27]/,"");print;exit}' "$1"; }
+pack_md=""
+show="$(front_of "$episode" show)"
+if [[ -n "$show" ]]; then
+  cands=()
+  if [[ "$show" == /* ]]; then cands+=("$show")
+  else
+    cands+=("$(dirname "$episode")/$show")
+    IFS=: read -ra roots <<<"${VIDS_PACKS:-}"
+    for r in "${roots[@]}"; do [[ -n "$r" ]] && cands+=("$r/$show"); done
+  fi
+  for d in "${cands[@]}"; do [[ -f "$d/pack.md" ]] && { pack_md="$d/pack.md"; break; }; done
+  [[ -n "$pack_md" ]] || echo "render.sh: warning: show pack '$show' not found" >&2
+fi
+front() { local v; v="$(front_of "$episode" "$1")"; [[ -z "$v" && -n "$pack_md" ]] && v="$(front_of "$pack_md" "$1")"; printf '%s' "$v"; }
+
 # --- resolve the style's resolution (single source: universe .tres, then StyleLibrary.BUILTIN) ---
 effective="$style"
-if [[ -z "$effective" ]]; then   # episode frontmatter `style:` (between the first two --- lines)
-  effective="$(awk 'NR==1&&/^---/{f=1;next} f&&/^---/{exit} f&&/^style:/{sub(/^style:[ \t]*/,"");gsub(/["\x27]/,"");print}' "$episode")"
+if [[ -z "$effective" ]]; then   # frontmatter `style:` (the episode's, else its show pack's)
+  effective="$(front style)"
 fi
 resolution=""
 if [[ -n "$effective" ]]; then
@@ -96,7 +113,7 @@ if [[ -n "$effective" ]]; then
 fi
 
 # --- renderer: 3D episodes (`stage: 3d`) need Forward+ for real lighting; 2D keeps Compatibility ---
-stage="$(awk 'NR==1&&/^---/{f=1;next} f&&/^---/{exit} f&&/^stage:/{sub(/^stage:[ \t]*/,"");gsub(/["\x27]/,"");print tolower($0)}' "$episode")"
+stage="$(front stage | tr '[:upper:]' '[:lower:]')"
 [[ -n "$force_stage" ]] && stage="$force_stage"
 renderer=()
 [[ "$stage" == "3d" ]] && renderer=(--rendering-method forward_plus)

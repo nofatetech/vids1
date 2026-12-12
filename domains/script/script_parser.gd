@@ -51,6 +51,11 @@ static func _warn(msg: String) -> void:
 static func parse_text(text: String, base_dir := "res://episodes") -> EpisodeScript:
 	problems = []
 	var ep := EpisodeScript.new()
+	var packed: Dictionary = (preload("res://domains/script/show_pack.gd") as GDScript).compose(text, base_dir)
+	text = packed.text
+	ep.pack_dir = packed.dir
+	if ep.pack_dir != "":
+		CastRegistry.add_dir(ep.pack_dir.path_join("characters"))
 	text = _expand_data(text, base_dir, ep)
 	var lines := text.split("\n")
 	var i := 0

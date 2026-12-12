@@ -7,6 +7,8 @@
 #   Marks:    anchor (seat, behind the desk), guest (seat), wall (standing by the LED wall), center
 #   Setups:   master (front, used for its direction), wide, wall, desk, anchor_close, guest_close
 #   Surfaces: wall_main, side_l, side_r, desk_front
+#   Beacon:   a round light above the LED wall in the accent colour: [cue: beacon on|off|dim]
+#             fades on the frame clock (an intro can power it up)
 extends "res://domains/studio/studio_set.gd"
 
 const WALL_Z := -3.2
@@ -16,7 +18,12 @@ const DESK := Vector3(2.6, 0.75, 0.8)       # width, height, depth
 const ANCHOR_Z := -0.6
 const GUEST := Vector3(1.95, 0, 0.15)
 
-var _desk_label: Label3D
+const BEACON_FADE := 1.2         # seconds to power up or down
+
+var _beacon_mat: StandardMaterial3D
+var _beacon_light: OmniLight3D
+var _beacon := 1.0               # current level 0..1
+var _beacon_to := 1.0
 
 func _ready() -> void:
 	start_marks = PackedStringArray(["anchor", "guest"])
@@ -28,6 +35,7 @@ func _ready() -> void:
 	_desk()
 	_chairs()
 	_screens()
+	_beacon_build()
 	_lights()
 	_marks()
 	_setups()
@@ -148,6 +156,67 @@ func _screens() -> void:
 		_box("foot", Vector3(0.6, 0.04, 0.6), Vector3(0, -1.93, -0.08), _mat(Color(0.2, 0.2, 0.22), 0.5, 0.6), 0, stand)
 		add_surface(n, Vector2(1.6, 0.9), Transform3D(basis, pos))
 
+func _beacon_build() -> void:
+	var b := Node3D.new()
+	b.name = "Beacon"
+	b.position = Vector3(0, LED_BOTTOM + LED.y + 0.75, WALL_Z + 0.05)
+	add_child(b)
+	_box("plate", Vector3(0.9, 0.9, 0.08), Vector3.ZERO, _mat(Color(0.16, 0.17, 0.19), 0.45, 0.7), 0, b)
+	var ring := MeshInstance3D.new()
+	var rc := CylinderMesh.new()
+	rc.top_radius = 0.34
+	rc.bottom_radius = 0.34
+	rc.height = 0.06
+	ring.mesh = rc
+	ring.rotation.x = PI * 0.5
+	ring.position.z = 0.05
+	ring.material_override = _mat(Color(0.3, 0.31, 0.34), 0.35, 0.8)
+	b.add_child(ring)
+	var lens := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.27
+	sm.height = 0.54
+	lens.mesh = sm
+	lens.scale = Vector3(1, 1, 0.35)
+	lens.position.z = 0.09
+	_beacon_mat = _glow(accent, 3.0)
+	_beacon_mat.roughness = 0.2
+	lens.material_override = _beacon_mat
+	lens.set_meta("dress_accent", true)
+	b.add_child(lens)
+	_beacon_light = OmniLight3D.new()
+	_beacon_light.light_color = accent
+	_beacon_light.omni_range = 3.5
+	_beacon_light.position.z = 0.6
+	_beacon_light.set_meta("dress_accent", true)
+	b.add_child(_beacon_light)
+	_beacon_apply()
+
+func cue(verb: String, args: String) -> void:
+	if verb != "beacon":
+		super.cue(verb, args)
+		return
+	match args.strip_edges():
+		"off": _beacon_to = 0.0
+		"dim": _beacon_to = 0.35
+		"on": _beacon_to = 1.0
+		"now off":
+			_beacon = 0.0
+			_beacon_to = 0.0
+			_beacon_apply()
+		_: Log.warning("studio_a: beacon takes on, off, dim or 'now off'", "Studio")
+
+func _process(delta: float) -> void:
+	if not is_equal_approx(_beacon, _beacon_to):
+		_beacon = move_toward(_beacon, _beacon_to, delta / BEACON_FADE)
+		_beacon_apply()
+
+func _beacon_apply() -> void:
+	var k := smoothstep(0.0, 1.0, _beacon)
+	_beacon_mat.emission_energy_multiplier = 0.05 + 3.2 * k
+	_beacon_mat.albedo_color = accent.darkened(0.8 - 0.8 * k)
+	_beacon_light.light_energy = 2.4 * k
+
 func _lights() -> void:
 	var rig := Node3D.new()
 	rig.name = "Rig"
@@ -234,6 +303,8 @@ func _dressed() -> void:
 				m.albedo_color = accent
 				if m.emission_enabled:
 					m.emission = accent
+	if _beacon_mat:
+		_beacon_apply()
 	for n in find_children("*", "OmniLight3D", true, false):
 		if n.get_meta("dress_accent", false):
 			n.light_color = accent

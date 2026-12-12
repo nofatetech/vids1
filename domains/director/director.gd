@@ -458,6 +458,7 @@ func _build_stage_3d(script: EpisodeScript) -> void:
 	_stage3d = Stage3D.new()
 	_stage3d.name = "Stage3D"
 	_stage3d.episode_dir = _episode_path.get_base_dir() if _episode_path != "" else ""
+	_stage3d.pack_dir = script.pack_dir
 	add_sibling(_stage3d, true)
 	var set_id := _resolve_set_id(script)
 	var opening := _opening_places(script)
