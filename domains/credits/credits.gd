@@ -199,6 +199,8 @@ func _gather_events(script: EpisodeScript) -> void:
 				_add_note("media", n, note)
 			elif MediaLibrary.resolve(n).kind != "missing":
 				notices.append("Slide '%s' has no license note (media/LICENSES/%s.md)" % [n, n.get_file().get_basename()])
+	if not sound_files().is_empty() and extras.is_empty():
+		notices.append("Sound file(s) %s: credit the creator in the frontmatter, credits: { Music: ... }" % ", ".join(sound_files()))
 
 func _check_commercial() -> void:
 	for c in cast:
@@ -307,8 +309,20 @@ func visual_groups() -> Array:
 func sound_line() -> String:
 	var names := []
 	for k in ["music", "ambience", "sfx"]:
-		names.append_array(sounds.get(k, []))
+		for n in sounds.get(k, []):
+			if str(n).get_extension() == "":   # files are credited by the episode's credits: line
+				names.append(n)
 	return "" if names.is_empty() else "procedural, made by Vids1 (%s)" % ", ".join(names)
+
+## Sound files the episode plays (a real track, "[music: groove.mp3]"): not ours, so the
+## episode must credit them in `credits:`.
+func sound_files() -> Array:
+	var out := []
+	for k in ["music", "ambience", "sfx"]:
+		for n in sounds.get(k, []):
+			if str(n).get_extension() != "":
+				out.append(n)
+	return out
 
 ## Lines for the end card / roll: [kind, text]; kind is "title", "head", "line" or "foot".
 func card_lines() -> Array:

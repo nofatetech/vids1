@@ -25,6 +25,8 @@ var _fallback_language := ""   # show/season default, passed by the Studio dock 
 var _spans := {}   # "music"/"ambience" name -> AudioStreamPlayer (active spans)
 var _slide: Control   # current presentation media (image/video/placeholder); one at a time
 var _episode_path := ""
+var _pack_dir := ""
+const FEED_MEDIA := preload("res://domains/studio/feed_media.gd")
 var _chapters := []   # {start, end, title} per scene, in seconds of the rendered video
 var _clock := 0.0      # seconds since the first frame (see _now)
 
@@ -59,6 +61,7 @@ func run() -> void:
 	var script := ScriptParser.parse_file(path)
 	_script = script
 	_episode_path = path
+	_pack_dir = script.pack_dir
 	_episode_language = script.language
 	_episode_mood = script.mood
 	_episode_style = script.style
@@ -353,18 +356,35 @@ func _span(kind: String, ev: Dictionary) -> void:
 		# Empty name stops every span of this kind (e.g. "[music: stop]").
 		for key in _spans.keys():
 			if key.begins_with(prefix) and (name == "" or key == prefix + name):
-				_spans[key].queue_free()
+				var old: AudioStreamPlayer = _spans[key]
 				_spans.erase(key)
+				var fade := create_tween()   # a short fade, not a hard cut
+				fade.tween_property(old, "volume_db", -60.0, 0.8)
+				fade.tween_callback(old.queue_free)
 		return
 	var key := prefix + name
 	if _spans.has(key):
 		return
 	var p := AudioStreamPlayer.new()
 	add_child(p)
-	p.stream = AudioLibrary.music(name) if kind == "music" else AudioLibrary.ambience(name)
+	p.stream = _span_stream(kind, name)
 	p.volume_db = MUSIC_DB if kind == "music" else AMBIENCE_DB
 	p.play()
 	_spans[key] = p
+
+## A procedural placeholder by name, or a real file when the name has an extension
+## ("[music: groove.mp3]"), found like a studio feed: next to the episode, in its show pack,
+## in their media/ folders, or res://media. Files loop.
+func _span_stream(kind: String, name: String) -> AudioStream:
+	if name.get_extension() != "":
+		var path: String = FEED_MEDIA.find(name, [_episode_path.get_base_dir(), _pack_dir])
+		var stream: AudioStream = FEED_MEDIA.sound(path) if path != "" else null
+		if stream != null:
+			if "loop" in stream:
+				stream.set("loop", true)
+			return stream
+		Log.warning("%s: '%s' not found or not ogg/wav/mp3; placeholder plays" % [kind, name], "Director")
+	return AudioLibrary.music(name) if kind == "music" else AudioLibrary.ambience(name)
 
 func _duck_music(db: float, dur: float) -> void:
 	for key in _spans:
@@ -471,6 +491,7 @@ func _build_stage_3d(script: EpisodeScript) -> void:
 ## The script supervisor's pass: print the call sheet and problems, exit 1 on errors.
 func _prep_check(script: EpisodeScript) -> void:
 	var check := PrepCheck.new()
+	check.episode_dir = _episode_path.get_base_dir()
 	check.run(script, script.stage, _resolve_set_id(script) if script.stage == "3d" else "",
 		_fallback_language, self)
 	var c := _credits(script)

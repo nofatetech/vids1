@@ -577,3 +577,7 @@ See [`timeline-spec.md`](timeline-spec.md) for the script grammar and beat→sec
   indexes pack characters; feeds and sounds look in the pack; `render.sh` reads stage/style from it.
   Studio: `[cue: play <sound>]`, `[bug: <image>]`, dress `deep`/`highlight`/`panel`/`logo`, a
   `studio_a` beacon light (`[cue: beacon …]`). Accessories `pin`, `scarf`.
+- **2026-12-12** — **Music from a file.** `[music: groove.mp3]` plays a real track (ogg/wav/mp3)
+  found like a studio feed (next to the episode, in its show pack, their `media/`, `res://media`);
+  it loops, ducks under speech like the placeholders, and `[music: stop]` now fades out over 0.8 s.
+  The prep check reports a missing file.

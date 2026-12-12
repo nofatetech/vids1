@@ -16,6 +16,7 @@ var _script: EpisodeScript
 var _set: StageSet
 var _roles := {}               # cast id -> true (speaking roles)
 var _host: Node
+var episode_dir := ""          # the episode file's folder (music files are looked up there)
 
 ## `set_id` = the set the Director would load ("" for 2D or the void set); `language` = the
 ## fallback language (--lang); `stage` = "2d" | "3d".
@@ -327,7 +328,13 @@ func _check_media() -> void:
 				if not AudioLibrary.SFX.has(str(b.name)):
 					warnings.append("Sound: no sfx '%s' (a plain beep stands in; known: %s)" % [b.name, ", ".join(AudioLibrary.SFX.keys())])
 			"music":
-				if b.get("action", "start") == "start" and not AudioLibrary.MUSIC.has(str(b.name)):
+				if b.get("action", "start") == "start" and str(b.name).get_extension() != "":
+					var f: String = (preload("res://domains/studio/feed_media.gd") as GDScript).find(str(b.name), [episode_dir, _script.pack_dir])
+					if f == "":
+						warnings.append("Music: file '%s' not found next to the episode, in its pack or media/ (the happy loop stands in)" % b.name)
+					else:
+						sheet.append("Music: " + f)
+				elif b.get("action", "start") == "start" and not AudioLibrary.MUSIC.has(str(b.name)):
 					warnings.append("Music: no '%s' (the happy loop stands in)" % b.name)
 			"media":
 				if b.get("action", "start") == "start" and MediaLibrary._find(str(b.name)) == "":
