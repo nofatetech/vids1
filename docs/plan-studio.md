@@ -12,6 +12,12 @@ studio renders offline, runs live into OBS, and opens as a venue in VR or a brow
 
 **Bias:** what can ship next week comes first. Each level below is usable on its own.
 
+**Priority (2026-12-12): scripts and videos first.** Slices 1–3 (the desk set, screens,
+graphics) are the work now: write a script, render it wide, vertical and square. Packs from
+outside the repo (slice 4) follow because a real show needs its own look. Keying, live, VR,
+generators and the tools in §7 come after that, in that order, and stay in this plan so the
+early slices don't block them.
+
 ---
 
 ## 1. Model: built like a real studio
@@ -143,6 +149,21 @@ Each slice ends with something that renders.
   edit and behave; the script grammar and the set format stay ours.
 
 ## 7. Tools around Godot: Blender, BIM, CAD
+
+**Formats: one for each job, not one for everything.**
+
+| Format | Role here | Why |
+|---|---|---|
+| **Godot scenes + glTF 2.0** | **The working format.** Every set, prop and actor Vids1 loads | Godot reads it natively; every tool exports it; open (Khronos) |
+| **IFC 4.3** (BIM) | **Source for real places**: a studio, venue or building that exists or will be built | Real-life meaning (walls, spaces, storeys, properties, permanent ids), an ISO standard; buildings stay true to the real place |
+| **STEP** | Source for real objects made to measure (products, machines) | The CAD standard for parts |
+| **DXF** | Source for 2D floor plans | Every CAD tool reads and writes it |
+| **OpenUSD** | Interchange only, when a film or 3D pipeline outside asks for it | Strong for film layers, but Godot doesn't read it and nothing here needs it yet |
+
+If one source standard must lead, it's **IFC for anything real**. Made-up sets, characters,
+cameras, lights and animation aren't BIM: they stay Godot scenes and glTF. A set made from IFC
+keeps each element's IFC `GlobalId` in its glTF extras, so the set can be re-imported when the
+building changes.
 
 Godot renders, runs live and hosts events. Modelling, dressing, buildings and parts are made in
 the tool that is best at them, and reach Godot as files in open formats. Every tool must run
