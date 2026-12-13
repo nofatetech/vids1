@@ -155,6 +155,7 @@ Each slice ends with something that renders.
   noise, L-systems (trees), wave function collapse (layouts), boids (crowds, birds).
 - **Geo**: buildings and roads from OpenStreetMap (ODbL: attribution, share-alike for derived
   databases) and terrain from free elevation data (Copernicus DEM, SRTM) as a grey-box to dress.
+  Planned in detail as M19, [`plan-places.md`](plan-places.md).
 - **OpenUSD**: interchange only, glTF at run time. Blender converts USD ↔ glTF (§7).
 - **Set builder in `addons/vids_studio`**: a palette of kit pieces with grid snapping, gizmos for
   marks, setups and surfaces, look through a setup, pack browser, rundown editor, a Go Live

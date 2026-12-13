@@ -354,6 +354,14 @@ What fills the M13 media folders, all CC0/PD or ours, fetched or generated ahead
 - [ ] **Voices + assets**: LibriVox narration, Smithsonian/NASA 3D, museum CC0 art, early film
 - [ ] **Looks**: silent, storybook, engraving, shadow theater, stop motion, teaching x-ray views
 
+### M19 — Places: any set anywhere on Earth  ⬜ plan  (plan: [`plan-places.md`](plan-places.md))
+Real places from free data (Copernicus DEM, OpenStreetMap, land cover) built offline into a place pack; the desk on a rooftop, the place through the window, fly-ins from the globe, the real sun.
+- [ ] **Level 0**: spike, one place, desk on a rooftop + through the window, one Short
+- [ ] **Level 1**: `tools/place` (region, build, check, preview), `place.json` v1, `place:` / `at:` / `time:`, credits
+- [ ] **Level 2**: anchors, `[place: fly_in]`, `[pin:]`, map screens from vector tiles
+- [ ] **Level 3**: land cover → trees and fields, roofs, water, baked panoramas
+- [ ] **Level 4**: streamed packs (floating origin), live and VR inside a place
+
 ### M17 — Studio, screens, live and VR  🟡 level 0 done  (plan: [`plan-studio.md`](plan-studio.md))
 One virtual TV studio, rebuilt per show; screens show media and guests; real people keyed in; live into OBS; a drive-in for VR and browser guests.
 - [x] **Level 0** (2026-12-12): `studio_a` + desk set (setups framed per aspect), surfaces + `[feed:]`, graphics layer (lower thirds, bug, ticker, card), `User 1`, `desk_demo`
@@ -361,7 +369,7 @@ One virtual TV studio, rebuilt per show; screens show media and guests; real peo
 - [ ] **Level 1**: video-plane actor with chroma-key shader, `tools/matte.py` for footage without a green screen
 - [ ] **Level 2**: `live.sh` + obs-websocket bridge
 - [ ] **Level 3**: drive-in set (WebXR + OpenXR), 2–10 people, audience crowd and reactions
-- [ ] **Later**: generators, OSM/DEM geo, set builder in the Studio dock; Blender add-on (glTF extras → marks, setups, surfaces), IFC via Bonsai, STEP via FreeCAD, DXF floor plans
+- [ ] **Later**: generators, OSM/DEM geo (now M19), set builder in the Studio dock; Blender add-on (glTF extras → marks, setups, surfaces), IFC via Bonsai, STEP via FreeCAD, DXF floor plans
 
 ### M8 — Story graph (multi-path stories)  ⬜  (research done; see progress log)
 Prior art: Ink/Twine/Yarn for authoring; formal models (choices-as-edges/nodes, hypertext,
@@ -571,3 +579,8 @@ See [`timeline-spec.md`](timeline-spec.md) for the script grammar and beat→sec
   `[cue: dress …]` renames and recolours. New sample anchor `user_1` (blocky detective: accessories
   deerstalker, cape, coat, mask, magnifier; voice `@detective`). `render.sh` accepts absolute
   episode paths (it always prefixed `res://`). Demo: `desk_demo`.
+- **2026-12-13** — **Planned M19** (`plan-places.md`): any set anywhere on Earth. Lat/lon is the
+  truth, each place pack has its own local frame; regions are downloaded once and places built
+  offline from Copernicus DEM, OpenStreetMap and land cover (commercial-safe sources only, credits
+  travel with the pack). Three uses: the place through the studio window, the set on an anchor in
+  the place, or a baked panorama; `time:` sets the real sun. Spike first, then the tool.
