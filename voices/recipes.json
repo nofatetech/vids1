@@ -14,5 +14,6 @@
   "dispatcher":     { "voice": "kokoro:am_michael", "fx": ["radio"] },
   "on_the_phone":   { "voice": "kokoro:af_nicole",  "fx": ["phone"] },
   "detective":      { "voice": "kokoro:bm_daniel",  "blend": { "bm_george": 0.45 }, "speed": 0.97, "notes": "calm British anchor (User 1)" },
-  "robot":          { "voice": "kokoro:am_echo",    "speed": 0.95, "fx": ["robot"] }
+  "robot":          { "voice": "kokoro:am_echo",    "speed": 0.95, "fx": ["robot"] },
+  "tv_host":        { "voice": "kokoro:am_michael", "speed": 1.03, "notes": "a host whose head is a TV: warm, sincere, a bit too curious (The Host)" }
 }

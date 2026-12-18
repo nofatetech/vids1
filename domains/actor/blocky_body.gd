@@ -62,6 +62,18 @@ const KIT := {
 		["head", Vector3(0.005, 0.18, 0.147), Vector3(0.012, 0.07, 0.01)],
 		["head", Vector3(-0.152, 0.205, 0.06), Vector3(0.01, 0.012, 0.17)],
 		["head", Vector3(0.152, 0.205, 0.06), Vector3(0.01, 0.012, 0.17)]]},
+	# An old CRT TV around the head: a frame around the face (the face becomes the screen), the
+	# deep tube behind, two antennas and a knob. Pair with a screen-like skin_color.
+	"tv_head": {"color": Color(0.16, 0.15, 0.17), "boxes": [
+		["head", Vector3(0, 0.315, 0.12), Vector3(0.40, 0.045, 0.10)],
+		["head", Vector3(0, -0.008, 0.12), Vector3(0.40, 0.045, 0.10)],
+		["head", Vector3(-0.178, 0.155, 0.12), Vector3(0.045, 0.37, 0.10)],
+		["head", Vector3(0.178, 0.155, 0.12), Vector3(0.045, 0.37, 0.10)],
+		["head", Vector3(0, 0.155, -0.08), Vector3(0.36, 0.33, 0.24)],
+		["head", Vector3(0, 0.12, -0.22), Vector3(0.24, 0.22, 0.10)],
+		["head", Vector3(-0.06, 0.41, -0.02), Vector3(0.012, 0.17, 0.012), Vector3(0, 0, 25)],
+		["head", Vector3(0.06, 0.41, -0.02), Vector3(0.012, 0.17, 0.012), Vector3(0, 0, -25)],
+		["head", Vector3(0.21, 0.07, 0.10), Vector3(0.025, 0.045, 0.045)]]},
 	"beard": {"color": "hair", "boxes": [
 		["head", Vector3(0, 0.045, 0.12), Vector3(0.30, 0.075, 0.06)],
 		["head", Vector3(-0.135, 0.11, 0.115), Vector3(0.04, 0.13, 0.06)],
