@@ -114,6 +114,14 @@ func sit_now(seat: Vector3, yaw: float, exit: Vector3) -> void:
 	_sit = 1.0
 	_seated = true
 
+## Stand instantly (placement on a standing mark): no stand-up move, no walk left over.
+func stand_now() -> void:
+	_sit = 0.0
+	_sit_goal = 0.0
+	_seated = false
+	_path = PackedVector3Array()
+	_on_arrive = Callable()
+
 ## Stand up, stepping back to where the actor came from (or forward off the seat).
 func stand_up(then: Callable = Callable()) -> void:
 	if not _seated and _sit_goal == 0.0:

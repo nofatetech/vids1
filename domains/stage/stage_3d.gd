@@ -518,7 +518,8 @@ func _place(a: Actor3D, mark_id: String, index: int) -> void:
 			exit = mark.global_position - side
 		a.sit_now(mark.global_position, mark.global_rotation.y, exit)
 	elif mark:
-		a.global_position = mark.global_position
+		a.stand_now()   # a seated actor placed on a standing mark stands there (else a later walk
+		a.global_position = mark.global_position   # would first stand up back at the old seat)
 	else:   # no mark: a row across the set's origin
 		var n := float(maxi(_order.size(), 1))
 		a.position = Vector3((float(index) - (n - 1.0) * 0.5) * 1.1, 0, 0)
