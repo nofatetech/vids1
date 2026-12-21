@@ -354,6 +354,14 @@ What fills the M13 media folders, all CC0/PD or ours, fetched or generated ahead
 - [ ] **Voices + assets**: LibriVox narration, Smithsonian/NASA 3D, museum CC0 art, early film
 - [ ] **Looks**: silent, storybook, engraving, shadow theater, stop motion, teaching x-ray views
 
+### M20 — Music videos: characters play the notes  ⬜ plan  (plan: [`plan-music-video.md`](plan-music-video.md))
+A MIDI file or score drives the cast: one performer per track (four copies of one character is fine), every note a timed motion; covers, our own songs, pre-sequenced parts.
+- [ ] **Level 0**: spike, PD rag → `song.json` → FluidSynth stems, 2D grid of four, keys + drums rigs, sync check
+- [ ] **Level 1**: song clock in the Director, `[band:]` / `[section:]`, auto camera, beat-reactive light, 60 fps, bass/guitar + mallets, 3D stage
+- [ ] **Level 2**: lyrics → karaoke + singing mouth, clip-per-note library, Shorts cut
+- [ ] **Level 3**: real recordings (tempo map, beat tracking, basic-pitch), real-footage performers
+- [ ] **Level 4**: live MIDI in → character plays → OBS
+
 ### M17 — Studio, screens, live and VR  🟡 level 0 done  (plan: [`plan-studio.md`](plan-studio.md))
 One virtual TV studio, rebuilt per show; screens show media and guests; real people keyed in; live into OBS; a drive-in for VR and browser guests.
 - [x] **Level 0** (2026-12-12): `studio_a` + desk set (setups framed per aspect), surfaces + `[feed:]`, graphics layer (lower thirds, bug, ticker, card), `User 1`, `desk_demo`
