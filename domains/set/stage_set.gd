@@ -22,6 +22,9 @@ extends Node3D
 @export var nav_cell_size := 0.05
 ## The volume the camera may stand in (inside the walls). Empty = anywhere.
 @export var camera_bounds := AABB()
+## Backlot sets: separate locations in one set. Actors farther apart than this (metres) are in
+## different scenes, so framing, partners and eyelines only use the speaker's zone. 0 = one place.
+@export var zone_radius := 0.0
 
 func mark(id: String) -> Marker3D:
 	return get_node_or_null("Marks/" + id) as Marker3D

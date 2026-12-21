@@ -248,9 +248,9 @@ func _hfov(vfov_deg: float) -> float:
 ## If that would leave the set, frame the actor in focus (moving, else last speaker).
 func _master() -> Dictionary:
 	var v := _lens_or(_master_fov)
-	var p := _fit(stage.actors(), _fwd, v, CAST_HEIGHT + FRAME_MARGIN, CAST_HEIGHT * 0.5, FRAME_MARGIN)
-	var limit: float = stage.set_node.max_camera_distance
 	var f: Actor3D = stage.actor(stage.focus_role())
+	var p := _fit(stage.zone_mates(f), _fwd, v, CAST_HEIGHT + FRAME_MARGIN, CAST_HEIGHT * 0.5, FRAME_MARGIN)
+	var limit: float = stage.set_node.max_camera_distance
 	if p.dist > limit and f:
 		p = _fit([f], _fwd, v, CAST_HEIGHT + FRAME_MARGIN, CAST_HEIGHT * 0.5, FRAME_MARGIN)
 	if p.dist > limit:

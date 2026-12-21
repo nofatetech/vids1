@@ -136,7 +136,7 @@ func on_say(speaker: String, dur: float = 0.0, beat: Dictionary = {}) -> void:
 	if speaker != _speaker:
 		_prev_speaker = _speaker
 		_speaker = speaker
-	for a in _actors.values():
+	for a in zone_mates(s):
 		if a != s:
 			a.look_at_point(s.head_position())
 	var p := partner(s)
@@ -189,15 +189,28 @@ func role_of(a: Actor3D) -> String:
 func focus_role() -> String:
 	return _focus
 
+## The actors in `a`'s zone (`a` included): everyone, unless the set is a backlot
+## (StageSet.zone_radius > 0), where it's those within that distance.
+func zone_mates(a: Actor3D) -> Array:
+	var r: float = set_node.zone_radius if set_node else 0.0
+	if r <= 0.0 or a == null:
+		return _actors.values()
+	var out := []
+	for o in _actors.values():
+		if o.global_position.distance_to(a.global_position) <= r:
+			out.append(o)
+	return out
+
 ## Whom `a` is in a scene with: the other half of the current exchange, else the nearest.
 func partner(a: Actor3D) -> Actor3D:
 	var role := role_of(a)
-	if role == _speaker and _actors.has(_prev_speaker):
+	var mates := zone_mates(a)
+	if role == _speaker and _actors.has(_prev_speaker) and _actors[_prev_speaker] in mates:
 		return _actors[_prev_speaker]
-	if role == _prev_speaker and _actors.has(_speaker):
+	if role == _prev_speaker and _actors.has(_speaker) and _actors[_speaker] in mates:
 		return _actors[_speaker]
 	var nearest: Actor3D = null
-	for o in _actors.values():
+	for o in mates:
 		if o != a and (nearest == null or o.global_position.distance_to(a.global_position) < nearest.global_position.distance_to(a.global_position)):
 			nearest = o
 	return nearest
@@ -515,7 +528,7 @@ func _place(a: Actor3D, mark_id: String, index: int) -> void:
 func _conversation_yaw(a: Actor3D) -> float:
 	var centre := Vector3.ZERO
 	var n := 0
-	for o in _actors.values():
+	for o in zone_mates(a):
 		if o != a:
 			centre += o.global_position
 			n += 1
