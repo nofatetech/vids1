@@ -12,6 +12,7 @@ const BUILTIN := {
 	"noir":    [Color(0.90, 0.95, 1.0),  1.25, 0.35, -0.25, 0.45, 0.10],
 	"dream":   [Color(1.0, 0.97, 0.95),  0.90, 1.20,  0.15, 0.30, 0.05],
 	"flash":   [Color(1.25, 1.25, 1.25), 1.10, 1.0,   0.0,  0.0,  0.0],
+	"bw":      [Color(1, 1, 1),          1.30, 0.0,   0.0,  0.40, 0.12],   # black and white (memories)
 }
 
 static func get_grade(name: String) -> Grade:

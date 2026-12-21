@@ -6,16 +6,23 @@
 # the master's direction, so the same coverage rules work in each.
 #   Zone A, street + car (x = 0):  car with an open cabin, road, street lamps, a bus stop
 #   Zone B, the room (x = 40):     two chairs, a low table, two monitors on the back wall, a window
-#   Marks:    driver, passenger (seats), bus_stop, ch_left, ch_right (seats), room_door, offstage,
-#             offstage_2 … offstage_6
+#   Zone C, facility (x = -40):    gate booth, a corridor, a server room with racks and a wall screen
+#   Zone D, office (x = 80):       a manager's desk and chair (memories, calls)
+#   Marks:    driver, passenger (seats), bus_stop, ch_left, ch_right (seats), room_door,
+#             gate, booth (guard), corridor, server, server_door, office_chair (seat), office_left,
+#             office_right, offstage, offstage_2 … offstage_6
 #   Setups:   master, street_wide, car_front (two-shot through the windshield), car_driver,
-#             car_passenger, car_rear (over both, the road ahead), car_side, room_wide, room_monitors
-#   Surfaces: monitor_l, monitor_r
+#             car_passenger, car_rear (over both, the road ahead), car_side, room_wide, room_monitors,
+#             gate_wide, corridor, server_wide, server_screen, office_wide, office_close
+#   Props:    drive (the USB drive in the rack, for [shot: insert drive])
+#   Surfaces: monitor_l, monitor_r, server_screen, booth_monitor
 #   Cues:     [cue: drive on|off]  lamps and road marks slide past the car as if it drives
 extends "res://domains/studio/studio_set.gd"
 
 const ROOM_X := 40.0
 const OFF_X := -90.0
+const FAC_X := -40.0
+const OFFICE_X := 80.0
 const SEAT_Z := -0.15
 const DRIVE_SPEED := 11.0      # m/s the street slides past when driving
 const LAMP_GAP := 14.0
@@ -27,6 +34,8 @@ var _driving := false
 var _drive_speed := 0.0
 var _rolling: Array[Node3D] = []   # lamps and road dashes that slide while driving
 var _roll_span := {}               # node -> loop length
+var _leds: Array[MeshInstance3D] = []
+var _clock := 0.0
 
 func _ready() -> void:
 	show_name = "OPEN"
@@ -41,10 +50,15 @@ func _ready() -> void:
 	_street()
 	_car()
 	_room()
+	_facility()
+	_office()
 	_marks()
 	_setups()
 
 func _process(delta: float) -> void:
+	_clock += delta
+	for i in _leds.size():   # rack lights blink, each on its own beat (frame clock: deterministic)
+		_leds[i].visible = fmod(_clock * (0.7 + float(i % 5) * 0.35) + float(i) * 0.37, 1.0) < 0.6
 	var target := DRIVE_SPEED if _driving else 0.0
 	_drive_speed = move_toward(_drive_speed, target, DRIVE_SPEED * delta * 0.6)
 	if _drive_speed <= 0.0:
@@ -254,6 +268,122 @@ func _room() -> void:
 	lamp.position = Vector3(2.4, 1.6, 1.2)
 	g.add_child(lamp)
 
+# --- zone C: facility ---
+
+func _facility() -> void:
+	var g := _group("Facility", Vector3(FAC_X, 0, 0))
+	var concrete := _mat(Color(0.32, 0.33, 0.35), 0.95)
+	var wall := _mat(Color(0.55, 0.57, 0.6), 0.85)
+	_box("forecourt", Vector3(14, 0.1, 8), Vector3(0, -0.05, 5), concrete, g)
+	# front of the building with the entrance gap, the gate barrier and the booth
+	_box("front_l", Vector3(5.8, 5, 0.3), Vector3(-4.1, 2.5, 1.2), _mat(Color(0.18, 0.19, 0.22), 0.7), g)
+	_box("front_r", Vector3(5.8, 5, 0.3), Vector3(4.1, 2.5, 1.2), _mat(Color(0.18, 0.19, 0.22), 0.7), g)
+	_box("lintel", Vector3(2.4, 1.6, 0.3), Vector3(0, 4.2, 1.2), _mat(Color(0.18, 0.19, 0.22), 0.7), g)
+	_box("logo", Vector3(3.0, 0.4, 0.05), Vector3(0, 4.3, 1.37), _glow(accent, 1.8), g).set_meta("dress_accent", true)
+	_box("barrier", Vector3(2.6, 0.08, 0.08), Vector3(1.6, 1.0, 4.0), _mat(Color(0.9, 0.2, 0.15), 0.5), g)
+	var booth := Node3D.new()
+	booth.name = "booth"
+	booth.position = Vector3(-2.6, 0, 4.2)
+	g.add_child(booth)
+	_box("floor", Vector3(1.8, 0.1, 1.8), Vector3(0, 0.05, 0), concrete, booth)
+	_box("roof", Vector3(2.0, 0.12, 2.0), Vector3(0, 2.6, 0), _mat(Color(0.25, 0.26, 0.3), 0.6), booth)
+	_box("back", Vector3(1.8, 2.5, 0.08), Vector3(0, 1.3, -0.9), wall, booth)
+	_box("side", Vector3(0.08, 2.5, 1.8), Vector3(-0.9, 1.3, 0), wall, booth)
+	_box("counter", Vector3(0.5, 1.0, 1.4), Vector3(0.65, 0.5, 0), wall, booth)
+	add_surface("booth_monitor", Vector2(0.5, 0.3), Transform3D(Basis(Vector3.UP, deg_to_rad(-60)), Vector3(FAC_X - 2.3, 1.25, 3.9)))
+	var booth_light := OmniLight3D.new()
+	booth_light.light_color = Color(0.85, 0.95, 1.0)
+	booth_light.light_energy = 1.5
+	booth_light.omni_range = 3.5
+	booth_light.position = Vector3(0, 2.3, 0)
+	booth.add_child(booth_light)
+	# corridor (no ceiling; walls on both sides, ceiling strip lights)
+	_box("corridor_floor", Vector3(2.6, 0.1, 9), Vector3(0, -0.05, -3.4), _mat(Color(0.4, 0.42, 0.45), 0.4, 0.1), g)
+	for side in [-1, 1]:
+		# walls stop short of the server room so its wide setup sees the whole room
+		_box("corridor_wall_%d" % (side + 1), Vector3(0.2, 3.0, 6.6), Vector3(side * 1.4, 1.5, -2.2), wall, g)
+	for i in 4:
+		_box("strip_%d" % i, Vector3(0.12, 0.05, 1.4), Vector3(0, 3.0, 0.2 - i * 2.4), _glow(Color(0.85, 0.95, 1.0), 2.5), g)
+		var l := OmniLight3D.new()
+		l.light_color = Color(0.85, 0.95, 1.0)
+		l.light_energy = 2.2
+		l.omni_range = 4.0
+		l.position = Vector3(0, 2.8, 0.2 - i * 2.4)
+		g.add_child(l)
+	# server room: 8 x 7, open toward the corridor end, racks in two rows, a screen on the left wall
+	var dark := _mat(Color(0.14, 0.15, 0.18), 0.45, 0.4)
+	_box("server_floor", Vector3(8, 0.1, 7), Vector3(0, -0.05, -11.4), _mat(Color(0.12, 0.13, 0.15), 0.4, 0.2), g)
+	_box("server_back", Vector3(8, 3.4, 0.2), Vector3(0, 1.7, -14.9), _mat(Color(0.1, 0.11, 0.13), 0.8), g)
+	_box("server_left", Vector3(0.2, 3.4, 7), Vector3(-4.0, 1.7, -11.4), _mat(Color(0.1, 0.11, 0.13), 0.8), g)
+	_box("server_right", Vector3(0.2, 3.4, 7), Vector3(4.0, 1.7, -11.4), _mat(Color(0.1, 0.11, 0.13), 0.8), g)
+	for row in 2:
+		for i in 4:
+			var rx := 0.6 + i * 0.75
+			var rz := -10.6 - row * 2.6
+			var rack := _box("rack_%d_%d" % [row, i], Vector3(0.65, 2.1, 0.9), Vector3(rx, 1.05, rz), dark, g)
+			for led in 6:
+				var col := Color(0.2, 1.0, 0.5) if (led + i + row) % 4 else Color(1.0, 0.45, 0.1)
+				var lm := _box("led_%d" % led, Vector3(0.04, 0.025, 0.01), Vector3(-0.2 + (led % 3) * 0.12, -0.6 + int(led / 3) * 0.7, 0.455), _glow(col, 4.0), rack)
+				_leds.append(lm)
+	add_surface("server_screen", Vector2(2.4, 1.35), Transform3D(Basis(Vector3.UP, deg_to_rad(90)), Vector3(FAC_X - 3.88, 1.75, -11.2)))
+	_box("server_screen_frame", Vector3(0.06, 1.47, 2.52), Vector3(-3.92, 1.75, -11.2), _mat(Color(0.02, 0.02, 0.025), 0.5, 0.4), g)
+	# the USB drive, in the nearest rack's front (a prop: [shot: insert drive])
+	var props := Node3D.new()
+	props.name = "Props"
+	add_child(props)
+	var drive := MeshInstance3D.new()
+	drive.name = "drive"
+	var db := BoxMesh.new()
+	db.size = Vector3(0.05, 0.018, 0.07)
+	drive.mesh = db
+	drive.material_override = _glow(accent, 2.0)
+	drive.position = Vector3(FAC_X + 0.45, 1.25, -10.12)
+	props.add_child(drive)
+	var cold := OmniLight3D.new()
+	cold.light_color = Color(0.35, 0.55, 1.0)
+	cold.light_energy = 4.0
+	cold.omni_range = 9.0
+	cold.position = Vector3(0, 3.0, -11.4)
+	g.add_child(cold)
+	var gate_lamp := SpotLight3D.new()
+	gate_lamp.light_color = Color(1.0, 0.85, 0.6)
+	gate_lamp.light_energy = 4.0
+	gate_lamp.spot_range = 10.0
+	gate_lamp.spot_angle = 40.0
+	g.add_child(gate_lamp)
+	gate_lamp.look_at_from_position(Vector3(FAC_X, 5.5, 6.5), Vector3(FAC_X - 1.0, 0.5, 4.0), Vector3.UP)
+
+# --- zone D: office ---
+
+func _office() -> void:
+	var g := _group("Office", Vector3(OFFICE_X, 0, 0))
+	_box("floor", Vector3(7, 0.1, 6), Vector3(0, -0.05, 0.5), _mat(Color(0.3, 0.3, 0.32), 0.6), g)
+	_box("back_wall", Vector3(7, 3.2, 0.15), Vector3(0, 1.6, -2.2), _mat(Color(0.62, 0.62, 0.6), 0.8), g)
+	# a wide window with blinds behind the desk
+	_box("window", Vector3(3.6, 1.6, 0.04), Vector3(0, 1.8, -2.1), _glow(Color(0.55, 0.65, 0.85), 1.0), g)
+	for i in 10:
+		_box("blind_%d" % i, Vector3(3.7, 0.05, 0.06), Vector3(0, 1.08 + i * 0.16, -2.05), _mat(Color(0.75, 0.75, 0.72), 0.6), g)
+	_box("desk", Vector3(2.2, 0.76, 0.9), Vector3(0, 0.38, 0.1), _mat(Color(0.12, 0.09, 0.07), 0.4), g)
+	_box("desk_lamp", Vector3(0.12, 0.4, 0.12), Vector3(0.8, 0.96, 0.0), _glow(Color(1.0, 0.85, 0.6), 2.0), g)
+	var ch := Node3D.new()
+	ch.name = "office_chair"
+	ch.position = Vector3(0, 0, -0.75)
+	g.add_child(ch)
+	_box("seat", Vector3(0.6, 0.12, 0.6), Vector3(0, 0.45, 0), _mat(Color(0.08, 0.08, 0.09), 0.5), ch)
+	_box("back", Vector3(0.6, 0.9, 0.1), Vector3(0, 0.95, -0.3), _mat(Color(0.08, 0.08, 0.09), 0.5), ch)
+	var key := SpotLight3D.new()
+	key.light_energy = 7.0
+	key.spot_range = 8.0
+	key.spot_angle = 40.0
+	key.light_color = Color(1.0, 0.95, 0.88)
+	g.add_child(key)
+	key.look_at_from_position(Vector3(OFFICE_X - 2.0, 3.0, 2.5), Vector3(OFFICE_X, 1.0, -0.5), Vector3.UP)
+	var fill := OmniLight3D.new()
+	fill.light_energy = 1.6
+	fill.omni_range = 5.0
+	fill.position = Vector3(1.8, 1.8, 1.8)
+	g.add_child(fill)
+
 # --- marks and setups ---
 
 func _marks() -> void:
@@ -274,6 +404,14 @@ func _marks() -> void:
 	add.call("ch_left", Vector3(ROOM_X - 0.6, 0.0, -0.3), 10.0, true)
 	add.call("ch_right", Vector3(ROOM_X + 0.6, 0.0, -0.3), -10.0, true)
 	add.call("room_door", Vector3(ROOM_X + 2.6, 0.0, 2.6), 200.0, false)
+	add.call("gate", Vector3(FAC_X - 1.2, 0.0, 4.6), -70.0, false)
+	add.call("booth", Vector3(FAC_X - 2.7, 0.0, 4.3), 80.0, false)
+	add.call("corridor", Vector3(FAC_X, 0.0, -6.5), 180.0, false)
+	add.call("server", Vector3(FAC_X - 1.2, 0.0, -11.0), -70.0, false)
+	add.call("server_door", Vector3(FAC_X, 0.0, -8.4), 180.0, false)
+	add.call("office_chair", Vector3(OFFICE_X, 0.0, -0.75), 0.0, true)
+	add.call("office_left", Vector3(OFFICE_X - 1.5, 0.0, 1.3), 150.0, false)
+	add.call("office_right", Vector3(OFFICE_X + 1.5, 0.0, 1.3), -150.0, false)
 	add.call("offstage", Vector3(OFF_X, 0.0, 0.0), 0.0, false)
 	for i in range(2, 7):
 		add.call("offstage_%d" % i, Vector3(OFF_X + i * 3.0, 0.0, 0.0), 0.0, false)
@@ -304,4 +442,11 @@ func _setups() -> void:
 	var cb: Camera3D = cam.call("car_rear", 40.0)
 	cb.look_at_from_position(Vector3(0.0, 1.55, -1.7), Vector3(0.0, 1.1, 3.0), Vector3.UP)
 	fit_camera(cam.call("room_wide", 40.0), Vector3(ROOM_X, 1.4, -0.6), Vector2(6.0, 3.0), fwd, 1.0)
+	fit_camera(cam.call("gate_wide", 40.0), Vector3(FAC_X - 0.5, 1.8, 3.0), Vector2(8.5, 4.0), Vector3(0.2, -0.15, -1), 1.0)
+	var cor: Camera3D = cam.call("corridor", 40.0)
+	cor.look_at_from_position(Vector3(FAC_X + 0.5, 1.7, 1.0), Vector3(FAC_X, 1.2, -9.0), Vector3.UP)
+	fit_camera(cam.call("server_wide", 42.0), Vector3(FAC_X - 0.5, 1.5, -11.6), Vector2(7.0, 3.2), Vector3(-0.25, -0.15, -1), 1.0)
+	fit_camera(cam.call("server_screen", 34.0), Vector3(FAC_X - 3.88, 1.75, -11.2), Vector2(2.9, 1.6), Vector3(-1, -0.05, 0.1), 1.05)
+	fit_camera(cam.call("office_wide", 38.0), Vector3(OFFICE_X, 1.4, 0.0), Vector2(5.5, 2.8), fwd, 1.0)
+	fit_camera(cam.call("office_close", 30.0), Vector3(OFFICE_X, 1.25, -0.75), Vector2(1.3, 0.9), fwd, 1.0)
 	fit_camera(cam.call("room_monitors", 32.0), Vector3(ROOM_X, 1.75, -2.08), Vector2(3.4, 1.2), Vector3(0, -0.05, -1), 1.08)
