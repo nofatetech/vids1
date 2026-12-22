@@ -41,7 +41,7 @@ the same length; script seconds per card against the card's target.
 | # | Slice | Done when |
 |---|---|---|
 | 1 | **Story in the prep check.** `render.sh --check` runs `story_check.py` when the episode sits in (or names, `story: ../story`) a story folder, and prints its result under the call sheet. | A flat card shows up in the same place as a missing mark |
-| 2 | **Timing report per card.** After a render, `output/<name>.timing.json` lists real seconds per scene (from the Director's clock) and per card and beat; the story check reads it instead of estimating. | The report for Open Channel matches the video to the frame |
+| 2 | **Timing report per card.** After a render, `output/<name>.timing.json` lists real seconds per scene (from the Director's clock) and per card and beat; the story check reads it instead of estimating. | The report for a rendered episode matches the video to the frame |
 | 3 | **Silent action beats.** Action is first-class, not only something that runs beside dialogue: `[beat: 3 ch02 stops his hand above the port]` holds the picture for its time (optional insert or shot), so a scene can turn with no line at all. `>` action lines can become beats with `--action-beats`. | A scene with no dialogue renders, and its timing shows in the report |
 | 4 | **Faces that act.** Emotes drive the face (blocky pixel face and rigged faces): eyes, brows, mouth shape, a held look. Reactions read without a line. | `(scared)` and `(laughing)` look different in a close-up |
 | 5 | **Montage and intercut.** `## MONTAGE {card: S10}`: short shots over music, no lines needed. `[intercut: room car]` alternates two places for a stretch, so a call or a race cuts by intent, not only by speaker. | The pager montage plays as a montage |
