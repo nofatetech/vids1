@@ -363,6 +363,14 @@ One virtual TV studio, rebuilt per show; screens show media and guests; real peo
 - [ ] **Level 3**: drive-in set (WebXR + OpenXR), 2–10 people, audience crowd and reactions
 - [ ] **Later**: generators, OSM/DEM geo, set builder in the Studio dock; Blender add-on (glTF extras → marks, setups, surfaces), IFC via Bonsai, STEP via FreeCAD, DXF floor plans
 
+### M21 — Story: from an idea to a film that works  ⬜ plan  (plan: [`plan-story.md`](plan-story.md))
+A writers' room before the script (the `story-room` skill: logline, characters, beats, scene cards, story checks) and story feedback after the render; film language beyond dialogue.
+- [ ] Story check in `render.sh --check`; scenes link cards with `{card: S03}`
+- [ ] Timing report per scene, card and beat after a render
+- [ ] Silent action beats, faces that act, montage and intercut, overlaps and pauses
+- [ ] Music by emotion, variations, audience retention mapped to cards, cut-downs
+- [ ] Studio dock: story view, frame and save setups, scrub, notes
+
 ### M8 — Story graph (multi-path stories)  ⬜  (research done; see progress log)
 Prior art: Ink/Twine/Yarn for authoring; formal models (choices-as-edges/nodes, hypertext,
 storylets/quality-based, character supernodes). Maps cleanly onto us:
