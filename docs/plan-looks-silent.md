@@ -123,8 +123,8 @@ twin.
 
 #### Cache, not translation
 
-Godot can't read IFC, and real models are heavy (a 280 MB IFC2X3 model from Revit takes about a
-minute in IfcConvert for the exterior alone). When a script names an `.ifc` file, `render.sh`
+Godot can't read IFC, and real models are heavy (often hundreds of MB, and
+converting even part of one takes about a minute). When a script names an `.ifc` file, `render.sh`
 builds a cache that nobody edits, keyed by the file's hash:
 
 - the **glb**, from IfcConvert, with node names set to GlobalIds (`--use-element-guids`, Y-up,
