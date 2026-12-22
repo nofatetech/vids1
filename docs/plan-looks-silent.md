@@ -258,6 +258,59 @@ Slices (after the main plan): `bot` skin (a BlockyBody variant with a screen hea
 `follow`/`lead`/`present` → tour mode on one apartment → more skins → live guide in the twins
 player.
 
+## 7. Ideas: real-world uses (brainstorm)
+
+**Status: ideas only.** These are uses for the IFC sets (§4), the guide (§6) and silent mode
+(§2) that came up while planning. No order, no commitment. Each one is mostly a script template
+plus data the model already holds.
+
+**Construction and real estate**
+- **Guided pre-sale tours:** one video per unit and per audience (family, investor, first buyer),
+  generated from the model, in several languages. The same guide runs live on a kiosk in the
+  sales room.
+- **Construction progress:** the model plus a date shows what's built so far. A monthly update
+  for buyers ("your floor this month") becomes a render, not a film shoot.
+- **Finish options:** the same tour rendered with each finish package (floors, kitchen,
+  colours), so buyers compare variants side by side.
+- **Handover / move-in guide:** where the breaker panel, the water shut-off and the gas valve
+  are, and how the appliances work. Each stop is an element in the model.
+- **Site safety induction:** hazards by space and storey, PPE, assembly points. The silent
+  version works for crews who speak different languages.
+- **Design review:** BCF issues become a short video that walks to each one in turn, for
+  people who don't open BIM tools.
+- **Neighbourhood consultation:** the new building in its real location, with sun and shadow on
+  a chosen date (georeference).
+
+**Buildings in operation**
+- **Evacuation routes:** generated from the walking graph to the fire exits, per floor and per
+  language. The model changes, the video is rendered again.
+- **Accessible routes:** step-free paths (ramps, lifts) shown by the guide.
+- **Onboarding and wayfinding:** a new tenant, employee, patient or student is taken from the
+  entrance to the places they'll use. Hospitals, campuses, offices, hotels, airports.
+- **Maintenance how-tos:** a video tied to each piece of equipment in the model ("how to reset
+  this pump"), opened from a QR code on the equipment.
+
+**Retail, logistics and industry**
+- **Warehouse and store training:** picking routes, zones, where things go, safety rules, per
+  role (a skin per role).
+- **Factory and machine walkthroughs:** a line explained station by station. Parametric
+  machines (SolidCraft) explain how they work.
+- **Inspections and claims:** the defects from an inspection, walked through in order, as a
+  video report.
+
+**Hospitality, venues and culture**
+- **Hotel room and venue tours:** event layouts (banquet, theatre, classroom) rendered from one
+  model.
+- **Museum and heritage tours:** the guide as a docent, in the silent look for historic places.
+
+**Media and marketing**
+- **Vertical shorts per unit or space** for social, from the same render.
+- **The guide as a brand mascot:** the same character across tours, explainers and a live
+  assistant, with a brand's own skin.
+
+**What these share:** a model, a route (from the walking graph), a guide skin per audience, and
+a script template. Every new template makes the next use cheaper.
+
 ## Slices
 
 1. Look spike: `silent`, `toon+ink` and `noir` on `backlot_night`, plus the contact sheet
