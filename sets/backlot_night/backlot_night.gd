@@ -9,13 +9,13 @@
 #   Zone C, facility (x = -40):    gate booth, a corridor, a server room with racks and a wall screen
 #   Zone D, office (x = 80):       a manager's desk and chair (memories, calls)
 #   Marks:    driver, passenger (seats), bus_stop, ch_left, ch_right (seats), room_door,
-#             gate, booth (guard), corridor, server, server_door, office_chair (seat), office_left,
+#             bus_stop_2, gate, booth (guard), corridor, badge, server, server_door, office_chair (seat), office_left,
 #             office_right, offstage, offstage_2 … offstage_6
 #   Setups:   master, street_wide, car_front (two-shot through the windshield), car_driver,
 #             car_passenger, car_rear (over both, the road ahead), car_side, room_wide, room_monitors,
-#             gate_wide, corridor, server_wide, server_screen, office_wide, office_close
+#             bus_stop_two, door_close, gate_wide, corridor, server_wide, server_screen, office_wide, office_close
 #   Props:    drive (the USB drive in the rack, for [shot: insert drive])
-#   Surfaces: monitor_l, monitor_r, server_screen, booth_monitor
+#   Surfaces: monitor_l, monitor_r, server_screen, booth_monitor, door_panel
 #   Cues:     [cue: drive on|off]  lamps and road marks slide past the car as if it drives
 extends "res://domains/studio/studio_set.gd"
 
@@ -177,6 +177,12 @@ func _street() -> void:
 	_box("roof", Vector3(2.6, 0.08, 1.3), Vector3(0, 2.4, 0), _mat(Color(0.25, 0.27, 0.3), 0.5, 0.4), stop)
 	_box("back", Vector3(2.6, 2.0, 0.05), Vector3(0, 1.3, -0.6), _mat(Color(0.5, 0.65, 0.75, 1), 0.2), stop)
 	_box("sign", Vector3(0.05, 0.8, 1.0), Vector3(1.3, 1.6, 0), _glow(Color(0.85, 0.9, 1.0), 1.5), stop)
+	var stop_light := OmniLight3D.new()   # the shelter's own light: faces readable at the cold open
+	stop_light.light_color = Color(0.8, 0.88, 1.0)
+	stop_light.light_energy = 2.6
+	stop_light.omni_range = 5.0
+	stop_light.position = Vector3(0.6, 2.25, 0.6)
+	stop.add_child(stop_light)
 
 func _car() -> void:
 	var car := _group("Car")
@@ -327,6 +333,9 @@ func _facility() -> void:
 				_leds.append(lm)
 	add_surface("server_screen", Vector2(2.4, 1.35), Transform3D(Basis(Vector3.UP, deg_to_rad(90)), Vector3(FAC_X - 3.88, 1.75, -11.2)))
 	_box("server_screen_frame", Vector3(0.06, 1.47, 2.52), Vector3(-3.92, 1.75, -11.2), _mat(Color(0.02, 0.02, 0.025), 0.5, 0.4), g)
+	# a badge reader on a post at the server room door: [feed: door_panel text "" "" ] or a colour
+	_box("badge_post", Vector3(0.12, 1.4, 0.12), Vector3(1.1, 0.7, -7.6), _mat(Color(0.2, 0.2, 0.22), 0.5, 0.6), g)
+	add_surface("door_panel", Vector2(0.22, 0.3), Transform3D(Basis(Vector3.UP, deg_to_rad(-90)), Vector3(FAC_X + 1.03, 1.3, -7.6)))
 	# the USB drive, in the nearest rack's front (a prop: [shot: insert drive])
 	var props := Node3D.new()
 	props.name = "Props"
@@ -401,6 +410,7 @@ func _marks() -> void:
 	add.call("driver", Vector3(0.42, 0.0, SEAT_Z), 0.0, true)
 	add.call("passenger", Vector3(-0.42, 0.0, SEAT_Z), 0.0, true)
 	add.call("bus_stop", Vector3(-6.2, 0.12, -8.6), 70.0, false)
+	add.call("bus_stop_2", Vector3(-5.0, 0.12, -8.3), -80.0, false)
 	add.call("ch_left", Vector3(ROOM_X - 0.6, 0.0, -0.3), 10.0, true)
 	add.call("ch_right", Vector3(ROOM_X + 0.6, 0.0, -0.3), -10.0, true)
 	add.call("room_door", Vector3(ROOM_X + 2.6, 0.0, 2.6), 200.0, false)
@@ -409,6 +419,7 @@ func _marks() -> void:
 	add.call("corridor", Vector3(FAC_X, 0.0, -6.5), 180.0, false)
 	add.call("server", Vector3(FAC_X - 1.2, 0.0, -11.0), -70.0, false)
 	add.call("server_door", Vector3(FAC_X, 0.0, -8.4), 180.0, false)
+	add.call("badge", Vector3(FAC_X + 0.45, 0.0, -7.6), 90.0, false)
 	add.call("office_chair", Vector3(OFFICE_X, 0.0, -0.75), 0.0, true)
 	add.call("office_left", Vector3(OFFICE_X - 1.5, 0.0, 1.3), 150.0, false)
 	add.call("office_right", Vector3(OFFICE_X + 1.5, 0.0, 1.3), -150.0, false)
@@ -445,6 +456,10 @@ func _setups() -> void:
 	fit_camera(cam.call("gate_wide", 40.0), Vector3(FAC_X - 0.5, 1.8, 3.0), Vector2(8.5, 4.0), Vector3(0.2, -0.15, -1), 1.0)
 	var cor: Camera3D = cam.call("corridor", 40.0)
 	cor.look_at_from_position(Vector3(FAC_X + 0.5, 1.7, 1.0), Vector3(FAC_X, 1.2, -9.0), Vector3.UP)
+	var door: Camera3D = cam.call("door_close", 32.0)
+	door.look_at_from_position(Vector3(FAC_X - 0.9, 1.55, -6.3), Vector3(FAC_X + 0.9, 1.25, -7.6), Vector3.UP)
+	var stop: Camera3D = cam.call("bus_stop_two", 35.0)
+	stop.look_at_from_position(Vector3(-5.6, 1.6, -4.6), Vector3(-5.6, 1.3, -8.4), Vector3.UP)
 	fit_camera(cam.call("server_wide", 42.0), Vector3(FAC_X - 0.5, 1.5, -11.6), Vector2(7.0, 3.2), Vector3(-0.25, -0.15, -1), 1.0)
 	fit_camera(cam.call("server_screen", 34.0), Vector3(FAC_X - 3.88, 1.75, -11.2), Vector2(2.9, 1.6), Vector3(-1, -0.05, 0.1), 1.05)
 	fit_camera(cam.call("office_wide", 38.0), Vector3(OFFICE_X, 1.4, 0.0), Vector2(5.5, 2.8), fwd, 1.0)
