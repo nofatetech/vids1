@@ -51,7 +51,7 @@ the same length; script seconds per card against the card's target.
 | 9 | **Audience loop.** `tools/retention_map.py <youtube-retention.csv> <episode>` maps the audience curve onto scenes, cards and beats ("40% leave during S02"). | A real video's drop-offs land on named cards |
 | 10 | **Cut-downs.** Trailer and Short from the cards: pick the hook, the turn and the best image; end before the twist. | `render.sh <ep> --cut trailer` gives a 30 s trailer |
 
-Slices 1–2 are small and make every story measurable; 3–6 are what Open Channel's rewrite needs.
+Slices 1–2 are small and make every story measurable; 3–6 are what our first film's rewrite needs.
 
 ## 4. Vids Studio (the Godot dock) becomes the director's desk
 
@@ -73,7 +73,7 @@ Slices 1–2 are small and make every story measurable; 3–6 are what Open Chan
 
 ## 6. Proving it
 
-Open Channel (a 5-minute techno-thriller, private) is the first story through the whole loop: the
+Our first short film (kept private) is the first story through the whole loop: the
 story folder passes the check; the 3D script is rewritten from the cards; the render's timing
 report is compared with the cards; a few viewers' notes go into notes.md. Each slice above is built
 only when this film, or the next, needs it.
