@@ -146,7 +146,7 @@ func _dress(data: CharacterData) -> void:
 			if kid:   # thicker across the bone, same length along it
 				size = Vector3(size.x * (1.0 if bone.contains("arm") or bone.contains("hand") else limbs),
 					size.y * (limbs if bone.contains("arm") or bone.contains("hand") else 1.0), size.z * limbs)
-			_rest_box(attach, bone, p[1] * Vector3(side, 1, 1), size, Vector3.ZERO, mats[p[3]])
+			_rest_part(attach, bone, p[1] * Vector3(side, 1, 1), size, mats[p[3]])
 	if data.shirt_texture:
 		var t := data.shirt_texture
 		var w := 0.32
@@ -161,15 +161,15 @@ func _dress(data: CharacterData) -> void:
 	kit.name = "Blocks"
 	kit.scale = Vector3.ONE * _head_scale
 	_head.add_child(kit)
-	MannequinBody.box(kit, HEAD_SIZE, HEAD_CENTER, mats.skin)
+	_head_mesh(kit, mats.skin)
 	if data.face_texture:
 		_faces = [_decal(data.face_texture)]
 	else:
 		for state in 3:
-			_faces.append(_decal(ImageTexture.create_from_image(_pixel_face(data, state)), true))
+			_faces.append(_decal(ImageTexture.create_from_image(_face_image(data, state)), _face_pixelated()))
 	var q := QuadMesh.new()
-	q.size = Vector2(FACE_SIZE, FACE_SIZE)
-	_face = MannequinBody.mesh(kit, q, HEAD_CENTER + Vector3(0, -0.005, HEAD_SIZE.z / 2 + 0.002), _faces[0])
+	q.size = Vector2(_face_size(), _face_size())
+	_face = MannequinBody.mesh(kit, q, _face_center(), _faces[0])
 	# Accessories (hair first, so hats and horns sit on it).
 	var items: Array = data.accessories.map(func(n): return String(n).to_lower())
 	if data.has_hair and not items.any(func(n): return n.begins_with("hair_")):
@@ -185,10 +185,41 @@ func _dress(data: CharacterData) -> void:
 		for b in item.boxes:
 			var rot: Vector3 = b[3] if b.size() > 3 else Vector3.ZERO
 			if b[0] == "head":
-				var mi := MannequinBody.box(kit, b[2], b[1], m)
+				var mi := _kit_mesh(kit, b[2], b[1], m)
 				mi.rotation_degrees = rot
 			else:
-				_rest_box(attach, b[0], b[1] * Vector3(limbs, 1, limbs), b[2], rot, m)
+				_kit_rest(attach, b[0], b[1] * Vector3(limbs, 1, limbs), b[2], rot, m)
+
+# --- shape hooks: PuppetBody (and later bodies) override these; blocks are the default ---
+
+## A body part (PARTS) that rides `bone`. Blocks: a box of `size`.
+func _rest_part(attach: Dictionary, bone: String, center: Vector3, size: Vector3, m: Material) -> void:
+	_rest_box(attach, bone, center, size, Vector3.ZERO, m)
+
+## The head shape, in head-kit space (origin at the neck point).
+func _head_mesh(kit: Node3D, m: Material) -> void:
+	MannequinBody.box(kit, HEAD_SIZE, HEAD_CENTER, m)
+
+## The face picture for a mouth state (0 closed, 1 half, 2 open).
+func _face_image(data: CharacterData, state: int) -> Image:
+	return _pixel_face(data, state)
+
+## An accessory box on the head (head-kit space).
+func _kit_mesh(kit: Node3D, size: Vector3, center: Vector3, m: Material) -> MeshInstance3D:
+	return MannequinBody.box(kit, size, center, m)
+
+## An accessory box that rides a bone.
+func _kit_rest(attach: Dictionary, bone: String, center: Vector3, size: Vector3, rot: Vector3, m: Material) -> void:
+	_rest_box(attach, bone, center, size, rot, m)
+
+func _face_pixelated() -> bool:
+	return true
+
+func _face_size() -> float:
+	return FACE_SIZE
+
+func _face_center() -> Vector3:
+	return HEAD_CENTER + Vector3(0, -0.005, HEAD_SIZE.z / 2 + 0.002)
 
 ## A box that rides `bone`, placed where it sits in the rest pose.
 func _rest_box(attach: Dictionary, bone: String, center: Vector3, size: Vector3, rot: Vector3, m: Material) -> void:

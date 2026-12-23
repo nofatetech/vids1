@@ -57,6 +57,8 @@ func _ready() -> void:
 		body = MannequinBody.new()
 	elif want == "blocky":
 		body = BlockyBody.new()
+	elif want == "puppet":
+		body = PuppetBody.new()
 	else:
 		body = RiggedBody.new()
 	body.name = "Body"

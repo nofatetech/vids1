@@ -213,6 +213,21 @@ Every other field is optional (colors take four numbers):
 in `universes/public_domain/characters/`; demo episode `episodes/blocky_demo.md`. New kit items
 are a few boxes in `BlockyBody.KIT`.
 
+### Puppet cast (built)
+
+`PuppetBody` (`domains/actor/puppet_body.gd`) is BlockyBody with soft shapes: limbs become
+capsules, torso, hips, hands, feet and accessories become ellipsoids, the head is a bigger ball,
+and the face is drawn (oval eyes with pupils, brows, a smile that opens with the voice). Same rig,
+clips, kit and CharacterData fields, so any blocky role can switch: `body = "puppet"`, or
+`render.sh --body puppet` for the whole cast. BlockyBody exposes the shape hooks
+(`_rest_part`, `_head_mesh`, `_face_image`, `_kit_mesh`, `_kit_rest`) a new body overrides.
+Known rough edge: hair and beard pieces become separate blobs; one-piece hair and beard
+shapes are next.
+
+Render looks that go with it (`render.sh <episode> <style>`): `ink` (outlines from depth,
+3D), `toon` (colour bands + ink), `chalk` (toon + light lines, best at night), `silent`
+(silent-film print), `noir`. See plan-looks-silent.md §1.
+
 ---
 
 ## 5. Auto-direction (cinematographer + editor)

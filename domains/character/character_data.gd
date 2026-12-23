@@ -35,8 +35,9 @@ extends Resource
 @export_group("3D body")
 ## Which body plays this role on a 3D stage. "auto": the rigged mannequin (RiggedBody) when
 ## actors/ual/ is there, else the procedural one. "blocky": block figure on the same rig
-## (BlockyBody), dressed by the fields below. `render.sh --body <type>` overrides it for a render.
-@export_enum("auto", "rigged", "mannequin", "blocky") var body := "auto"
+## (BlockyBody), dressed by the fields below. "puppet": the same, with rounded parts and a
+## drawn face (PuppetBody). `render.sh --body <type>` overrides it for a render.
+@export_enum("auto", "rigged", "mannequin", "blocky", "puppet") var body := "auto"
 ## Blocky proportions: "kid" is smaller with a bigger head.
 @export_enum("adult", "kid") var build := "adult"
 ## Blocky clothes; the shirt is body_color, skin and hair are skin_color and hair_color.
