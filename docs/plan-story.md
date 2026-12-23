@@ -200,7 +200,7 @@ export), Twine, Ink, Yarn Spinner, Cytoscape.js, D2, Mermaid. Articy:draft as a 
 (commercial).
 
 **Slices:** `storyroom` package + `graph.json` (schema, stable IDs) → `.canvas` export → HTML viewer →
-tree-sitter grammar → Ink (inkjs compiler + inkgd/inkjs, line-ID tags, branch tests) → graph diff →
+tree-sitter grammar → Ink (inkjs compiler + runtime, sidecar, line-ID tags, branch tests) → graph diff →
 audio description.
 
 ## Decisions (2026-12-23)
