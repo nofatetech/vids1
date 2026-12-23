@@ -124,22 +124,70 @@ IDs are stable; otherwise the graph and the files drift apart.
 
 It lives in its own repo (`tree-sitter-vids1`), as tree-sitter grammars usually do.
 
-**Branching** (guide tours, the live companion, interactive versions) is a different shape: use
-**Ink** (inkle, MIT) or **Yarn Spinner** (has a Godot plugin) rather than inventing our own
-branching format. A branch point in a script links to an Ink knot; the graph shows the knots
-as variants.
+**One tool, one implementation.** The story check and the graph live in one Python package,
+`storyroom` (skills repo, MIT), installed as a command-line tool (`uv tool install`). The
+skill, Vids1 and NoFateOS all call the same command. Godot runs it with
+`OS.execute("storyroom", ["graph", …])` in the editor and at render time. Web players (twins,
+HTML viewer) get a prebuilt `graph.json`, because there's no Python in a browser. Everything
+else reads the JSON, so no checker is written twice.
+
+`graph.json` has a `version` field and a JSON Schema, so Godot, NoFateOS and the viewer stay
+compatible as it grows.
+
+**Line IDs** are more than link targets. They also key:
+- the voice cache (line ID + text hash: unchanged lines are never spoken again)
+- translation tables
+- subtitles and captions
+
+**Branching uses Ink** (inkle, MIT): guide tours, the live companion, interactive versions.
+- **Author:** `.ink` files, compiled to JSON with `inklecate` (a standalone CLI).
+- **Run:**
+  - Godot: **inkgd** (pure GDScript, no .NET needed). Check inkgd on Godot 4 first; the fallback
+    is GodotInk, which needs the .NET build.
+  - Browser, the NoFateOS live guide and the HTML viewer: **inkjs**.
+- **Graph:** `storyroom` reads the same compiled JSON. A branch point in a script links to a
+  knot, and knots show up as variants.
+- **Line IDs:** Ink has none of its own, so each line carries one as a tag (`#id:t3-kitchen-2`).
+- **Ink calls the engine:** external functions such as `walk_to(space)`, `point_at(element)`,
+  `show(unit)`. Data from the model and live feeds (availability, prices) goes into Ink
+  variables.
+- **Ink + an LLM for the live guide:** Ink is the safe skeleton: route, facts, lines that must
+  be said. Inside a knot, an LLM answers free-form questions from the same facts.
+- **Branch testing:** a bot plays every Ink path and reports dead ends, knots that can't be
+  reached, and setups with no payoff on some path. That's the story check for branching stories.
+
+**Accessibility:** captions come from line IDs, and an **audio-description track** is generated
+from the `>` action lines (spoken in the gaps between dialogue).
+
+**Analytics on live tours:** which branches visitors pick and which questions they ask, fed back
+into the scripts as notes.
+
+**Not now: Blood** (the systems language). It's pre-alpha with no backward compatibility, and
+Godot would need a GDExtension through its C interface, for work Python already does well
+enough. Its small WebAssembly output may suit a fast in-browser component later; look again at
+1.0.
 
 **Formats and tools to know:** JSON Canvas, Fountain (plain-text screenplay, for import and
 export), Twine, Ink, Yarn Spinner, Cytoscape.js, D2, Mermaid. Articy:draft as a reference only
 (commercial).
 
-**Slices:** `graph.json` + stable IDs → `.canvas` export → HTML viewer → tree-sitter grammar →
-Ink for branching tours → graph diff.
+**Slices:** `storyroom` package + `graph.json` (schema, stable IDs) → `.canvas` export → HTML viewer →
+tree-sitter grammar → Ink (inklecate + inkgd/inkjs, line-ID tags, branch tests) → graph diff →
+audio description.
+
+## Decisions (2026-12-23)
+
+1. **Story check:** one `storyroom` Python package in the skills repo. The skill, Vids1 and
+   NoFateOS call the same CLI; no copies.
+2. **Action beats:** `>` lines render as action by default (`<direction>` in the HTML format). No
+   `[beat:]` verb.
+3. **Faces:** the 2D drawn face ([M22](plan-looks-silent.md)) first. Blend shapes later.
+4. **Story graph:** built by `storyroom` (Python). Godot calls it through `OS.execute`; web
+   players read a prebuilt `graph.json`.
+5. **Branching:** Ink. inklecate to compile; inkgd in Godot, inkjs in the browser.
 
 ## Open questions
 
-1. Does the story check live only in the skill, or also as a copy in `tools/` so Vids1 works without the skills repo?
-2. Action beats: new verb `[beat:]`, or render `>` lines by default?
-3. Faces: extend the blocky pixel face first, or go straight to blend shapes on rigged actors?
-4. Story graph: does `graph.json` come from Vids1 (Godot) or from a Python tool beside `story_check.py`?
-5. Branching: Ink or Yarn Spinner? Ink is the more mature format; Yarn has the Godot plugin.
+1. inkgd on Godot 4: good enough, or GodotInk with the .NET build?
+2. Where the `storyroom` package's script parser meets the tree-sitter grammar: does
+   `storyroom` parse with tree-sitter's Python bindings once the grammar exists?
