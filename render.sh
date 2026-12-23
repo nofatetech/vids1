@@ -6,7 +6,8 @@
 #               [--end-credits card|roll|off] [--credits]
 #
 #   <episode>  name (cow), file (cow.md) or path (episodes/cow.md)
-#   [style]    wide | vertical | square | anaglyph | bw | crt | a universe style id.
+#   [style]    wide | vertical | square | anaglyph | bw | crt | ink | toon | chalk | silent |
+#              noir | a universe style id.
 #              Explicit styles suffix the output (output/cow_vertical.mp4) so they never
 #              overwrite the default render. Without it, the episode's own `style:` applies.
 #   --lang     fallback language below the script's own `language:`

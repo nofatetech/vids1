@@ -40,6 +40,7 @@ var _default_bg := Color(0.53, 0.81, 0.92)
 # Style state (render look: resolution + post shader), resolved once per render.
 var _episode_style := ""
 var _fallback_style := ""
+var _style_res: Style   # the resolved style (3D outline pass reads it once the stage exists)
 
 # Grade state (color grade post pass). The material persists; uniforms change per scene/beat.
 var _grade_mat: ShaderMaterial
@@ -248,6 +249,7 @@ func _apply_style(name: String) -> void:
 	var s := StyleLibrary.get_style(name)
 	if s == null:
 		return
+	_style_res = s
 	# Resolution must be set at launch (Movie Maker bakes the project viewport size). The
 	# Studio dock / render CLI writes override.cfg; here we just verify and adapt the layout.
 	if s.has_resolution():
@@ -280,6 +282,26 @@ func _add_post_shader(shader_name: String) -> void:
 	layer.layer = 100   # above scene + subtitles
 	layer.add_child(rect)
 	add_child(layer)
+
+## Ink outlines on the 3D stage: a fullscreen quad that reads the depth buffer (style outline > 0).
+func _add_outline_pass() -> void:
+	if _style_res == null or _style_res.outline <= 0.0 or _stage3d == null:
+		return
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://domains/style/shaders/outline3d.gdshader")
+	mat.set_shader_parameter("thickness", _style_res.outline)
+	mat.set_shader_parameter("ink", _style_res.outline_color)
+	mat.render_priority = 127
+	var quad := MeshInstance3D.new()
+	quad.name = "OutlinePass"
+	var mesh := QuadMesh.new()
+	mesh.size = Vector2(1, 1)
+	quad.mesh = mesh
+	quad.material_override = mat
+	quad.extra_cull_margin = 16384.0   # never frustum-culled: the shader places it on screen
+	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_stage3d.add_child(quad)
+	Log.info("Style outline: %.1f px" % _style_res.outline, "Director")
 
 # --- grade (color-grade post pass: tint / contrast / vignette / grain) ---
 
@@ -463,6 +485,7 @@ func _build_stage_3d(script: EpisodeScript) -> void:
 	var opening := _opening_places(script)
 	_cast = _stage3d.build(set_id, ids, datas, _viewport_size(), opening).duplicate()   # (voice-overs join _cast, not the stage)
 	_add_voiceovers(script)
+	_add_outline_pass()
 	_layout_stage(_viewport_size(), _viewport_size().x / _viewport_size().y < 0.9, 0.0)
 	Log.info("Stage: 3d (set=%s, renderer=%s)" % [set_id if set_id else "void",
 		RenderingServer.get_current_rendering_method()], "Director")

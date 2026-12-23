@@ -5,7 +5,7 @@ extends RefCounted
 
 const UNIVERSES_DIR := "res://universes"
 
-# name -> [resolution, shader]
+# name -> [resolution, shader, outline px (optional, 3D only), outline colour (optional)]
 const BUILTIN := {
 	"wide":     [Vector2i(1280, 720),  ""],
 	"vertical": [Vector2i(1080, 1920), ""],   # 9:16 — Shorts / Reels / TikTok
@@ -13,6 +13,11 @@ const BUILTIN := {
 	"anaglyph": [Vector2i(0, 0),       "anaglyph"],
 	"bw":       [Vector2i(0, 0),       "bw"],
 	"crt":      [Vector2i(0, 0),       "crt"],
+	"ink":      [Vector2i(0, 0),       "",       2.5],   # outlines only
+	"toon":     [Vector2i(0, 0),       "toon",   2.5],   # cel bands + ink
+	"chalk":    [Vector2i(0, 0),       "toon",   2.5, Color(0.92, 0.9, 0.82, 1)],   # toon + light lines for night
+	"silent":   [Vector2i(0, 0),       "silent", 0.0],   # silent film print
+	"noir":     [Vector2i(0, 0),       "noir",   0.0],
 }
 
 static func get_style(name: String) -> Style:
@@ -27,6 +32,10 @@ static func get_style(name: String) -> Style:
 		s.id = name
 		s.resolution = p[0]
 		s.shader = p[1]
+		if p.size() > 2:
+			s.outline = p[2]
+		if p.size() > 3:
+			s.outline_color = p[3]
 		return s
 	push_warning("Unknown style '%s', ignoring" % name)
 	return null
