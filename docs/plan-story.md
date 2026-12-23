@@ -149,9 +149,16 @@ compatible as it grows.
     chosen path and set of variables (audience, unit, language) and writes an ordinary linear
     script. Godot renders that script like any other. One video per path, and nothing new in
     the renderer.
-  - **Interactive Godot** (desktop, VR, live): **inkgd** (pure GDScript, MIT), vendored as a
-    pinned copy in `addons/inkgd`. Fallback, still without .NET: **inkcpp** (C++, MIT) as a
-    GDExtension.
+  - **Interactive Godot** (desktop, VR, live) **doesn't depend on inkgd either.** Ink always
+    runs in inkjs, and Godot talks to it:
+    - Godot web export: inkjs on the same page, called through `JavaScriptBridge`.
+    - Desktop and VR: `storyroom serve`, an inkjs sidecar process (Node or Bun; `bun build
+      --compile` makes it one binary). It speaks JSON lines over stdin/stdout: `continue`,
+      `choose`, `set`, external calls back to Godot. A small GDScript client (`ink_client.gd`)
+      wraps it.
+
+    One Ink runtime everywhere (inkjs, maintained, fast), nothing unmaintained vendored. inkgd and
+    inkcpp stay as fallbacks only if a target can't run a sidecar.
 
   **Tested 2026-12-23 on Godot 4.7.2:** inkgd's `godot4` branch (no release; last commit
   2024-01) runs a tour story compiled by the inkjs compiler (inkjs 2.4.1, ink format 21). It gives
@@ -163,9 +170,8 @@ compatible as it grows.
   | inkgd | 61 s | 8.3 ms |
   | inkjs (Node) | 1 s | 0.46 ms |
 
-  A tour-sized story (a few dozen knots) loads in about 25 ms, so inkgd is fine at that size. For
-  big stories, load once at startup or split them into smaller ones. The one quirk: a harmless
-  "`__InkRuntime` not found" error on start-up.
+  inkgd works, but it's unmaintained and about 20 to 60 times slower, so it's not the plan: see
+  the sidecar above.
   - Browser, the NoFateOS live guide and the HTML viewer: **inkjs**.
 - **Graph:** `storyroom` reads the same compiled JSON. A branch point in a script links to a
   knot, and knots show up as variants.
@@ -207,12 +213,12 @@ audio description.
 4. **Story graph:** built by `storyroom` (Python). Godot calls it through `OS.execute`; web
    players read a prebuilt `graph.json`.
 5. **Branching:** Ink, with no .NET dependency: the inkjs compiler to compile; renders get a
-   linear script flattened by `storyroom`; inkgd (pinned) for interactive Godot; inkjs in the
-   browser. Tested on Godot 4.7.
+   linear script flattened by `storyroom`; interactive Godot talks to inkjs (`JavaScriptBridge`
+   on web, the `storyroom serve` sidecar on desktop). No inkgd.
 
 ## Open questions
 
-1. inkgd is unmaintained since 2024-01: keep a pinned copy and fix it ourselves, or move to
-   inkcpp (GDExtension) once a live Godot guide needs big stories?
+1. Sidecar transport for desktop: stdin/stdout JSON lines (simplest), or a local WebSocket (also
+   lets a browser panel watch the same story)?
 2. Where the `storyroom` package's script parser meets the tree-sitter grammar: does
    `storyroom` parse with tree-sitter's Python bindings once the grammar exists?
