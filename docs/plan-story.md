@@ -140,10 +140,14 @@ compatible as it grows.
 - subtitles and captions
 
 **Branching uses Ink** (inkle, MIT): guide tours, the live companion, interactive versions.
-- **Author:** `.ink` files, compiled to JSON with `inklecate` (a standalone CLI).
+- **No .NET anywhere.** The official compiler (`inklecate`) and the C# runtimes are .NET, so
+  neither is used.
+- **Author:** `.ink` files, compiled to JSON with the **inkjs compiler** (a JavaScript port of the
+  official compiler, run with Node or Bun). `storyroom` calls it.
 - **Run:**
-  - Godot: **inkgd** (pure GDScript, no .NET needed). Check inkgd on Godot 4 first; the fallback
-    is GodotInk, which needs the .NET build.
+  - Godot: **inkgd** (pure GDScript). Check inkgd on Godot 4 first. Fallbacks, both without
+    .NET: **inkcpp** (C++ runtime, MIT) wrapped as a GDExtension, or our own small GDScript
+    runtime for the subset of Ink we use.
   - Browser, the NoFateOS live guide and the HTML viewer: **inkjs**.
 - **Graph:** `storyroom` reads the same compiled JSON. A branch point in a script links to a
   knot, and knots show up as variants.
@@ -172,7 +176,7 @@ export), Twine, Ink, Yarn Spinner, Cytoscape.js, D2, Mermaid. Articy:draft as a 
 (commercial).
 
 **Slices:** `storyroom` package + `graph.json` (schema, stable IDs) → `.canvas` export → HTML viewer →
-tree-sitter grammar → Ink (inklecate + inkgd/inkjs, line-ID tags, branch tests) → graph diff →
+tree-sitter grammar → Ink (inkjs compiler + inkgd/inkjs, line-ID tags, branch tests) → graph diff →
 audio description.
 
 ## Decisions (2026-12-23)
@@ -184,10 +188,12 @@ audio description.
 3. **Faces:** the 2D drawn face ([M22](plan-looks-silent.md)) first. Blend shapes later.
 4. **Story graph:** built by `storyroom` (Python). Godot calls it through `OS.execute`; web
    players read a prebuilt `graph.json`.
-5. **Branching:** Ink. inklecate to compile; inkgd in Godot, inkjs in the browser.
+5. **Branching:** Ink, with no .NET dependency: the inkjs compiler to compile; inkgd in Godot,
+   inkjs in the browser.
 
 ## Open questions
 
-1. inkgd on Godot 4: good enough, or GodotInk with the .NET build?
+1. inkgd on Godot 4: good enough? If not, inkcpp as a GDExtension or our own GDScript runtime
+   (never .NET).
 2. Where the `storyroom` package's script parser meets the tree-sitter grammar: does
    `storyroom` parse with tree-sitter's Python bindings once the grammar exists?
